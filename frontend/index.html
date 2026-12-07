@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>亚马逊智营 · AI 运营工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M18 24h28M18 32h20M18 40h28' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css?v=20261207">
+</head>
+<body>
+<svg class="svg-sprite" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h7M8 11h7"/></symbol>
+  <symbol id="i-agents" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 9v4M7 16l3-3M17 16l-3-3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h4l3-8 4 16 3-8h6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6z"/><path d="M11 14l9-10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 10v10H4V10zM7 10l4-7c2 0 3 2 3 4v3h4c2 0 3 2 2 4l-2 6H7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M7 14v-10H4v10zM7 14l4 7c2 0 3-2 3-4v-3h4c2 0 3-2 2-4l-2-6H7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 2 4 3 8 3s8-1 8-3V5M4 12c0 2 4 3 8 3s8-1 8-3"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v6a4 4 0 0 0 4 4h6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></symbol>
+</svg>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg><use href="#i-layers"/></svg></div>
+      <div class="brand-text"><strong>亚马逊智营</strong><span>Amazon AI Ops</span></div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-label">工作空间</div>
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="workbench"><svg><use href="#i-grid"/></svg><span>智能工作台</span><i>AI</i></button>
+        <button class="nav-item" data-view="listing"><svg><use href="#i-spark"/></svg><span>Listing 工坊</span><i>AI</i></button>
+        <button class="nav-item" data-view="business"><svg><use href="#i-layers"/></svg><span>业务数据</span></button>
+        <button class="nav-item" data-view="knowledge"><svg><use href="#i-book"/></svg><span>知识底座</span></button>
+        <button class="nav-item" data-view="agents"><svg><use href="#i-agents"/></svg><span>Agent 编排</span></button>
+        <button class="nav-item" data-view="evaluation"><svg><use href="#i-chart"/></svg><span>评估闭环</span></button>
+        <button class="nav-item" data-view="observability"><svg><use href="#i-pulse"/></svg><span>可观测性</span></button>
+      </nav>
+    </div>
+
+    <div class="side-section side-grow">
+      <div class="side-label row-between"><span>最近会话</span><button class="mini-btn" id="new-session" title="新建会话"><svg><use href="#i-plus"/></svg></button></div>
+      <div class="session-list" id="session-list"></div>
+    </div>
+
+    <div class="side-footer">
+      <div class="arch-lines">
+        <span>interfaces</span><span>application</span><span>domain</span><span>infrastructure</span>
+      </div>
+      <div class="status-row">
+        <span class="status-dot" id="api-dot"></span>
+        <span id="api-status">正在连接服务</span>
+        <span class="mode-chip" id="mode-chip">LIVE</span>
+      </div>
+      <button class="theme-toggle" id="theme-toggle"><svg><use href="#i-moon"/></svg><span>切换深色主题</span></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb"><span>AI 运营平台</span><b>/</b><strong id="view-title">智能工作台</strong></div>
+      <div class="top-actions">
+        <div class="search-box"><svg><use href="#i-search"/></svg><input id="global-search" placeholder="搜索知识、ASIN、平台规则…" autocomplete="off"></div>
+        <div class="live-pill"><i></i><span>服务在线</span></div>
+        <div class="avatar" title="运营管理员">OP</div>
+      </div>
+    </header>
+
+    <section class="view view-workbench active" id="view-workbench">
+      <div class="workbench-grid">
+        <div class="chat-panel">
+          <div class="chat-head">
+            <div><h2>运营智能助手</h2><p>意图分流 · 混合检索 · 多 Agent 协同决策</p></div>
+            <div class="head-chips"><span class="chip">BERT 多标签</span><span class="chip">AgenticRAG</span><span class="chip">Qwen3</span></div>
+          </div>
+          <div class="messages" id="messages"></div>
+          <div class="composer">
+            <div class="quick-row" id="quick-row"></div>
+            <div class="input-wrap">
+              <textarea id="query-input" rows="2" placeholder="描述你的运营问题，支持多意图并发，例如：Listing 写了 best 怎么改，广告 ACoS 35% 怎么调？"></textarea>
+              <div class="composer-bar">
+                <label class="switch"><input type="checkbox" id="cache-switch" checked><span class="switch-track"></span><span>多级缓存</span></label>
+                <span class="hint">Enter 发送 · Shift + Enter 换行</span>
+                <button class="send-btn" id="send-btn"><span>发送问题</span><svg><use href="#i-send"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="insight-panel">
+          <div class="insight-head">
+            <div class="insight-title">链路洞察 <small>Run Inspector</small></div>
+            <div class="insight-tabs" id="insight-tabs">
+              <button class="tab active" data-tab="trace">轨迹</button>
+              <button class="tab" data-tab="evidence">证据</button>
+              <button class="tab" data-tab="evaluation">评估</button>
+            </div>
+          </div>
+          <div class="insight-body" id="insight-body"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-listing">
+      <div class="page-head">
+        <div><h1>Listing 工坊</h1><p>真实 LLM 生成标题与五点描述 · 关键词证据绑定 · 合规自动扫描 · 人工审批</p></div>
+        <div class="page-actions"><button class="primary-btn" id="listing-generate"><svg><use href="#i-spark"/></svg>生成 Listing</button></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h3>创作输入</h3><span class="tag" id="listing-model">LLM</span></div>
+          <div class="form-grid">
+            <label>商品描述 / 创作需求<textarea id="listing-query" rows="3" placeholder="例如：降噪蓝牙耳机，适合通勤与办公，续航 30 小时"></textarea></label>
+            <label>ASIN 或商品名<input id="listing-asin" placeholder="B09B8V1LZ3（可选，优先查询商品快照）"></label>
+            <label>语气风格<select id="listing-tone"><option value="professional">专业可信</option><option value="concise">简洁卖点</option><option value="friendly">亲和口吻</option></select></label>
+            <label>目标人群<input id="listing-audience" placeholder="通勤人群 / 学生 / 运动爱好者"></label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>人工审批队列</h3><span class="tag" id="approval-count">0 待审</span></div>
+          <div id="approval-list" class="badcase-list"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>生成结果</h3><span class="tag" id="listing-risk">未扫描</span></div>
+        <div id="listing-result"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-business">
+      <div class="page-head">
+        <div><h1>业务数据中心</h1><p>SP-API 数据接入 · 商品 / Listing / 广告 / 订单 / FBA 库存 · 运营分析</p></div>
+        <div class="page-actions"><button class="ghost-btn" id="refresh-business"><svg><use href="#i-refresh"/></svg>刷新数据</button></div>
+      </div>
+      <div class="stat-grid" id="business-stats"></div>
+      <div class="card">
+        <div class="card-head"><h3>SP-API 同步</h3><span class="tag" id="sync-source">离线数据集</span></div>
+        <div class="approval-actions">
+          <button data-sync="products">同步商品</button>
+          <button data-sync="listings">同步 Listing</button>
+          <button data-sync="orders">同步订单</button>
+          <button data-sync="fba_inventory">同步 FBA 库存</button>
+          <button data-sync="ad_metrics">同步广告数据</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-head"><h3>商品快照</h3><span class="tag" id="product-count">0</span></div>
+        <div class="table-wrap"><table id="product-table"></table></div></div>
+    </section>
+
+    <section class="view" id="view-knowledge">
+      <div class="page-head">
+        <div><h1>知识底座</h1><p>平台政策 / 类目规则 / 禁词库 / 历史优质 Listing / 客服 SOP / 广告策略 / 图片规范</p></div>
+        <div class="page-actions"><div class="inline-search"><svg><use href="#i-search"/></svg><input id="kb-search" placeholder="检索文档标题、标签或正文"></div></div>
+      </div>
+      <div class="stat-grid" id="kb-stats"></div>
+      <div class="filter-row" id="intent-filters"></div>
+      <div class="two-col">
+        <div class="card"><div class="card-head"><h3>混合检索链路</h3><span class="tag">AgenticRAG</span></div><div class="pipeline" id="pipeline"></div></div>
+        <div class="card"><div class="card-head"><h3>业务知识图谱</h3><span class="tag">GraphRAG</span></div><div id="graph-view" class="graph-view"></div></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>知识文档</h3><span class="tag" id="doc-count">0 篇</span></div><div class="doc-grid" id="doc-grid"></div></div>
+    </section>
+
+    <section class="view" id="view-agents">
+      <div class="page-head">
+        <div><h1>Agent 编排</h1><p>Harness Engineering · 指令 / 工具 / 环境 / 状态 / 反馈子系统 · Loop Engineering</p></div>
+        <div class="page-actions"><button class="ghost-btn" id="refresh-agents"><svg><use href="#i-refresh"/></svg>刷新状态</button></div>
+      </div>
+      <div class="stat-grid" id="agent-stats"></div>
+      <div class="card"><div class="card-head"><h3>Harness 五大子系统</h3><span class="tag">可插拔控制器</span></div><div class="harness-grid" id="harness-grid"></div></div>
+      <div class="two-col">
+        <div class="card"><div class="card-head"><h3>Loop Engineering 控制流</h3><span class="tag">最多 3 轮</span></div><div class="loop-flow" id="loop-flow"></div></div>
+        <div class="card"><div class="card-head"><h3>Function Calling 工具注册表</h3><span class="tag" id="tool-count"></span></div><div class="tool-list" id="tool-list"></div></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>专业 Agent</h3><span class="tag">动态路由分发</span></div><div class="agent-grid" id="agent-grid"></div></div>
+    </section>
+
+    <section class="view" id="view-evaluation">
+      <div class="page-head">
+        <div><h1>评估与反馈闭环</h1><p>LoRA 微调 · Badcase 回流 · 大模型 Judge · CI/CD 回归门禁</p></div>
+        <div class="page-actions"><button class="primary-btn" id="run-regression"><svg><use href="#i-spark"/></svg>运行全量回归</button></div>
+      </div>
+      <div class="stat-grid" id="eval-stats"></div>
+      <div class="two-col">
+        <div class="card"><div class="card-head"><h3>六维指标</h3><span class="tag" id="eval-verdict">待运行</span></div><div id="eval-chart" class="eval-chart"></div></div>
+        <div class="card"><div class="card-head"><h3>Badcase 回流链路</h3><span class="tag">Feedback Loop</span></div><div class="flow-vertical" id="feedback-flow"></div></div>
+      </div>
+      <div class="two-col">
+        <div class="card"><div class="card-head"><h3>评测集 / 回归明细</h3><span class="tag" id="eval-sample-count"></span></div><div class="table-wrap"><table id="eval-table"></table></div></div>
+        <div class="card"><div class="card-head"><h3>Badcase 池</h3><span class="tag" id="badcase-count"></span></div><div id="badcase-list" class="badcase-list"></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-observability">
+      <div class="page-head">
+        <div><h1>全链路可观测</h1><p>Prometheus · Grafana · LangSmith / Langfuse · OpenTelemetry · AI 安全护栏</p></div>
+        <div class="page-actions"><button class="ghost-btn" id="refresh-dashboard"><svg><use href="#i-refresh"/></svg>刷新指标</button></div>
+      </div>
+      <div class="stat-grid" id="obs-stats"></div>
+      <div class="two-col">
+        <div class="card"><div class="card-head"><h3>请求延迟趋势</h3><span class="tag">ms</span></div><div id="latency-chart"></div></div>
+        <div class="card"><div class="card-head"><h3>组件耗时分布</h3><span class="tag">avg ms</span></div><div id="component-chart"></div></div>
+      </div>
+      <div class="two-col">
+        <div class="card"><div class="card-head"><h3>Trace Span 瀑布</h3><span class="tag" id="trace-count"></span></div><div id="span-list" class="span-list"></div></div>
+        <div class="card">
+          <div class="card-head"><h3>告警规则与安全护栏</h3><span class="tag">Guardrail</span></div>
+          <div id="alert-list" class="alert-list"></div>
+          <div class="prom-head">Prometheus 抓取端</div><pre id="prom-text" class="prom-text"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast-wrap" id="toast-wrap"></div>
+<script src="./demo.js?v=20261207"></script>
+<script src="./app.js?v=20261207"></script>
+</body>
+</html>

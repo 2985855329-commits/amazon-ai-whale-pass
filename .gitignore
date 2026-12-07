@@ -1,0 +1,68 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ===== 日志与运行时 =====
+*.log
+server.log
+server_8001.log
+
+# ===== 运行数据库与生成物 =====
+data/
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+evals/retrieval_report.json
+
+# ===== 环境变量与本地依赖 =====
+.env
+.env.*
+!.env.example
+node_modules/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ===== 面试私人材料（禁止上传） =====
+~$*
+*面试*.docx
+*简历*.docx
+*简历*.md
+*面试*.md
+*讲解稿*.md
+*答题*.docx
+*思维导图*.html
+答辩稿*.md
+resume_extract.md
+
+# ===== 过时业务文档（旧版物流履约，与亚马逊业务不符） =====
+docs/技术文档.md
+
+# ===== 录音转写与临时脚本 =====
+transcribe*.py
+transcript.txt
+interview_transcript*.txt
+*_smoke_test.py
+
+# ===== 个人图片（证件照/头像） =====
+*.png
+*.jpg
+*.jpeg
+*.webp
+!frontend/**/*.png
+!frontend/**/*.jpg
+
+# ===== 编辑器与系统 =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+
+# ===== Git =====
+.git/
