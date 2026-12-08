@@ -11,7 +11,8 @@ from ..domain.shared import iso
 
 
 class BusinessDataStore:
-    TABLES = ("products", "listings", "ad_metrics", "orders", "fba_inventory")
+    TABLES = ("products", "listings", "ad_metrics", "orders", "fba_inventory",
+              "order_fulfillment", "fba_replenishment")
 
     def __init__(self, db_path: str) -> None:
         path = Path(db_path)
@@ -40,6 +41,12 @@ class BusinessDataStore:
                 CREATE TABLE IF NOT EXISTS fba_inventory (
                     sku TEXT PRIMARY KEY, asin TEXT, available INTEGER,
                     inbound INTEGER, reserved INTEGER, updated_at TEXT
+                );
+                CREATE TABLE IF NOT EXISTS order_fulfillment (
+                    order_id TEXT PRIMARY KEY, data TEXT, source TEXT, updated_at TEXT
+                );
+                CREATE TABLE IF NOT EXISTS fba_replenishment (
+                    sku TEXT PRIMARY KEY, data TEXT, source TEXT, updated_at TEXT
                 );
             """)
             self._conn.commit()
@@ -83,11 +90,21 @@ class BusinessDataStore:
                  float(payload.get("revenue", 0.0)), payload.get("status", "Pending"),
                  payload.get("purchased_at", now), now),
             )
-        else:
+        elif table == "fba_inventory":
             self._execute(
                 "INSERT OR REPLACE INTO fba_inventory VALUES (?,?,?,?,?,?)",
                 (key, payload.get("asin", ""), int(payload.get("available", 0)),
                  int(payload.get("inbound", 0)), int(payload.get("reserved", 0)), now),
+            )
+        elif table == "order_fulfillment":
+            self._execute(
+                "INSERT OR REPLACE INTO order_fulfillment VALUES (?,?,?,?)",
+                (key, self._json(payload), source or "offline", now),
+            )
+        else:
+            self._execute(
+                "INSERT OR REPLACE INTO fba_replenishment VALUES (?,?,?,?)",
+                (key, self._json(payload), source or "offline", now),
             )
 
     def list(self, table: str, limit: int = 100) -> list[dict[str, Any]]:
@@ -103,6 +120,9 @@ class BusinessDataStore:
                         "source": item["source"], "updated_at": item["updated_at"]}
             elif table == "listings":
                 item["bullets"] = json.loads(item["bullets"] or "[]")
+            elif table in ("order_fulfillment", "fba_replenishment"):
+                item = {**json.loads(item.pop("data") or "{}"),
+                        "source": item["source"], "updated_at": item["updated_at"]}
             result.append(item)
         return result
 
@@ -121,7 +141,20 @@ class BusinessDataStore:
                 "SELECT COALESCE(SUM(available),0), COALESCE(SUM(inbound),0) FROM fba_inventory"
             ).fetchone()
         spend, ad_orders, impressions, clicks = [float(x) for x in ad_stats]
+        fulfillment = self.list("order_fulfillment", 1000)
+        replenishment = self.list("fba_replenishment", 1000)
+        late = sum(1 for row in fulfillment if row.get("late"))
+        tracked = sum(1 for row in fulfillment if row.get("tracking_no"))
+        low_stock = [row for row in replenishment
+                     if float(row.get("days_of_cover", 99)) <= float(row.get("lead_time", 0)) + 7]
         return {
+            "late_rate": round(late / max(1, len(fulfillment)), 4),
+            "valid_tracking_rate": round(tracked / max(1, len(fulfillment)), 4),
+            "fulfillment_exceptions": sum(1 for row in fulfillment if row.get("exception")),
+            "stockout_risk_skus": len(low_stock),
+            "avg_days_of_cover": round(
+                sum(float(row.get("days_of_cover", 0)) for row in replenishment)
+                / max(1, len(replenishment)), 1),
             "products": product_count,
             "listings": listing_count,
             "orders": int(order_stats[0]),
@@ -160,6 +193,26 @@ class BusinessDataStore:
             self.upsert("fba_inventory", sku, {
                 "sku": sku, "asin": asin, "available": 120 + seed * 13,
                 "inbound": 48 + seed * 5, "reserved": 6 + seed,
+            })
+            order_id = f"ORDER-{asin}"
+            self.upsert("order_fulfillment", order_id, {
+                "order_id": order_id, "asin": asin, "sku": sku,
+                "status": "Delivered" if seed % 3 else "Shipped",
+                "fulfillment_status": "FBA", "carrier": "Amazon Logistics",
+                "tracking_no": f"TBA{322 + seed * 17}{410 + seed * 23}936",
+                "shipped_at": iso(), "eta_days": 3 + seed % 3,
+                "late": seed % 5 == 0, "exception": seed % 7 == 0,
+                "exception_type": "地址异常" if seed % 7 == 0 else "",
+            })
+            velocity = 8 + seed
+            available = 120 + seed * 13
+            self.upsert("fba_replenishment", sku, {
+                "sku": sku, "asin": asin, "sales_velocity": velocity,
+                "available": available, "inbound": 48 + seed * 5,
+                "days_of_cover": round(available / velocity, 1),
+                "lead_time": 21 + seed % 7, "safety_stock": 90,
+                "reorder_point": velocity * (21 + seed % 7) + 90,
+                "suggested_qty": max(0, velocity * 45 - available - 48),
             })
             count += 1
         return count

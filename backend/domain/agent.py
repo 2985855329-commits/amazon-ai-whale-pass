@@ -21,6 +21,7 @@ class AgentRole(str, Enum):
     RISK = "risk"
     SERVICE = "service"
     SETTLEMENT = "settlement"
+    INVENTORY = "inventory"
 
 
 AGENT_META: dict[AgentRole, dict[str, Any]] = {
@@ -40,14 +41,20 @@ AGENT_META: dict[AgentRole, dict[str, Any]] = {
         "tools": ("compliance_check", "risk_score"), "color": "#f59e0b",
     },
     AgentRole.SERVICE: {
-        "label": "客服消息 Agent", "short": "客服",
-        "desc": "买家消息回复、差评洞察、情感分析与满意度闭环",
+        "label": "买家售后 Agent", "short": "售后",
+        "desc": "买家消息回复、退换货、差评洞察与满意度闭环",
         "tools": ("review_insight", "knowledge_search"), "color": "#ec4899",
     },
     AgentRole.SETTLEMENT: {
-        "label": "广告优化 Agent", "short": "广告",
-        "desc": "ACoS 诊断、竞价调整、否定关键词与关键词回流",
+        "label": "广告分析 Agent", "short": "广告",
+        "desc": "ACoS 诊断、竞价调整、否定关键词与预算分析",
         "tools": ("ad_optimize", "keyword_research"), "color": "#8b5cf6",
+    },
+    AgentRole.INVENTORY: {
+        "label": "库存履约 Agent", "short": "库存履约",
+        "desc": "订单状态追踪、异常件处置、FBA 库存健康与补货建议",
+        "tools": ("order_lookup", "fba_inventory", "replenishment_advice"),
+        "color": "#22c55e",
     },
 }
 
@@ -322,6 +329,7 @@ class PlannerService:
             AgentRole.RISK: "compliance_check",
             AgentRole.SERVICE: "review_insight",
             AgentRole.SETTLEMENT: "ad_optimize",
+            AgentRole.INVENTORY: "order_lookup",
         }
         return [
             PlanStep(i + 1, role, AGENT_META[role]["desc"][:22], tool_of[role],

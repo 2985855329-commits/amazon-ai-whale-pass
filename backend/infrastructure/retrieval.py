@@ -16,14 +16,14 @@ from ..domain.knowledge import (
 from ..domain.shared import clamp
 
 INTENT_ENTITY_SEEDS: dict[IntentType, tuple[str, ...]] = {
-    IntentType.LISTING_GENERATION: ("Listing", "合规校验"),
-    IntentType.KEYWORD_MINING: ("关键词挖掘", "广告优化"),
-    IntentType.COMPLIANCE_CHECK: ("合规校验", "夸大宣传"),
-    IntentType.REVIEW_INSIGHT: ("评论洞察", "差评痛点"),
-    IntentType.BUYER_MESSAGE: ("客服消息", "平台政策"),
-    IntentType.AD_OPTIMIZATION: ("广告优化", "ACoS"),
-    IntentType.COMPETITOR_ANALYSIS: ("竞品", "差异化"),
-    IntentType.POLICY_QA: ("平台政策", "账号健康"),
+    IntentType.LISTING_OPTIMIZATION: ("Listing", "商品合规"),
+    IntentType.KEYWORD_MINING: ("关键词挖掘", "广告分析"),
+    IntentType.COMPLIANCE_CHECK: ("商品合规", "夸大宣传"),
+    IntentType.ORDER_FULFILLMENT: ("订单履约", "物流追踪"),
+    IntentType.INVENTORY_REPLENISHMENT: ("库存补货", "可售天数"),
+    IntentType.AD_OPTIMIZATION: ("广告分析", "ACoS"),
+    IntentType.REVIEW_INSIGHT: ("评论分析", "差评痛点"),
+    IntentType.BUYER_AFTER_SALES: ("买家售后", "订单履约"),
 }
 
 _STOPWORDS = {"的", "了", "吗", "呢", "请", "帮", "我", "怎么", "如何", "一下", "以及",

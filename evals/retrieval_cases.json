@@ -2,23 +2,23 @@
   "name": "amazon-ops-retrieval-v1",
   "description": "可重复运行的亚马逊运营检索评测集：query + 意图 + 期望文档 ID",
   "cases": [
-    {"case_id": "R-01", "query": "帮我写一个蓝牙耳机的标题和五点描述", "intent": "listing_generation", "expected_doc_ids": ["KB-001", "KB-002"]},
-    {"case_id": "R-02", "query": "亚马逊标题字符上限和核心词前置规则", "intent": "listing_generation", "expected_doc_ids": ["KB-001"]},
-    {"case_id": "R-03", "query": "五点描述与 A+ 图文模块应该怎么写", "intent": "listing_generation", "expected_doc_ids": ["KB-002"]},
+    {"case_id": "R-01", "query": "帮我写一个蓝牙耳机的标题和五点描述", "intent": "listing_optimization", "expected_doc_ids": ["KB-001", "KB-002"]},
+    {"case_id": "R-02", "query": "亚马逊标题字符上限和核心词前置规则", "intent": "listing_optimization", "expected_doc_ids": ["KB-001"]},
+    {"case_id": "R-03", "query": "五点描述与 A+ 图文模块应该怎么写", "intent": "listing_optimization", "expected_doc_ids": ["KB-002"]},
     {"case_id": "R-04", "query": "关键词怎么分层，Search Terms 有什么限制", "intent": "keyword_mining", "expected_doc_ids": ["KB-003", "KB-004"]},
     {"case_id": "R-05", "query": "类目节点放错会不会被降权", "intent": "keyword_mining", "expected_doc_ids": ["KB-004"]},
     {"case_id": "R-06", "query": "Listing 里写 best 和 No.1 会不会违规", "intent": "compliance_check", "expected_doc_ids": ["KB-005"]},
     {"case_id": "R-07", "query": "疑似商标专利侵权怎么处理，需要什么凭证", "intent": "compliance_check", "expected_doc_ids": ["KB-006"]},
     {"case_id": "R-08", "query": "差评集中在尺寸不符，怎么做情感分析和痛点归因", "intent": "review_insight", "expected_doc_ids": ["KB-007", "KB-008"]},
     {"case_id": "R-09", "query": "评论里提到包装破损应该归到哪个主题", "intent": "review_insight", "expected_doc_ids": ["KB-007"]},
-    {"case_id": "R-10", "query": "买家问什么时候发货，站内信回复时效是多久", "intent": "buyer_message", "expected_doc_ids": ["KB-009", "KB-010"]},
-    {"case_id": "R-11", "query": "素评征集能不能用折扣换好评", "intent": "buyer_message", "expected_doc_ids": ["KB-010"]},
+    {"case_id": "R-10", "query": "买家问什么时候发货，站内信回复时效是多久", "intent": "buyer_after_sales", "expected_doc_ids": ["KB-009", "KB-010"]},
+    {"case_id": "R-11", "query": "素评征集能不能用折扣换好评", "intent": "buyer_after_sales", "expected_doc_ids": ["KB-010"]},
     {"case_id": "R-12", "query": "广告 ACoS 35% 高于毛利率，怎么调竞价", "intent": "ad_optimization", "expected_doc_ids": ["KB-011", "KB-012"]},
     {"case_id": "R-13", "query": "搜索词报告里的无订单高花费词怎么加否定", "intent": "ad_optimization", "expected_doc_ids": ["KB-012"]},
-    {"case_id": "R-14", "query": "怎么从竞品评论里挖差异化卖点", "intent": "competitor_analysis", "expected_doc_ids": ["KB-013", "KB-014"]},
-    {"case_id": "R-15", "query": "竞品定价和卖点对比应该看哪些维度", "intent": "competitor_analysis", "expected_doc_ids": ["KB-014"]},
-    {"case_id": "R-16", "query": "主图有哪些规范，ODR 红线是多少", "intent": "policy_qa", "expected_doc_ids": ["KB-015", "KB-016"]},
-    {"case_id": "R-17", "query": "账号健康的迟发率和取消率阈值", "intent": "policy_qa", "expected_doc_ids": ["KB-015"]},
-    {"case_id": "R-18", "query": "商品图片能不能带促销文字和第三方 Logo", "intent": "policy_qa", "expected_doc_ids": ["KB-016"]}
+    {"case_id": "R-14", "query": "订单显示已发货但物流轨迹停滞，异常件怎么处理", "intent": "order_fulfillment", "expected_doc_ids": ["KB-013", "KB-014"]},
+    {"case_id": "R-15", "query": "迟发率红线是多少，轨迹停滞多久算异常", "intent": "order_fulfillment", "expected_doc_ids": ["KB-014"]},
+    {"case_id": "R-16", "query": "FBA 可售天数怎么算，什么时候该补货", "intent": "inventory_replenishment", "expected_doc_ids": ["KB-015", "KB-016"]},
+    {"case_id": "R-17", "query": "补货点和断货预警阈值是多少", "intent": "inventory_replenishment", "expected_doc_ids": ["KB-015"]},
+    {"case_id": "R-18", "query": "补货单超阈值要走什么审批流程", "intent": "inventory_replenishment", "expected_doc_ids": ["KB-016"]}
   ]
 }

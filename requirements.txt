@@ -10,3 +10,6 @@ celery>=5.3,<6.0
 # 可选：真实 BGE-M3 / BGE-Reranker（EMBEDDING_PROVIDER=bge-m3 / RERANKER_PROVIDER=bge-reranker）
 # sentence-transformers>=3.0,<6.0
 # pgvector 向量库启用：VECTOR_STORE=pgvector 与 DATABASE_URL
+
+# 可选：意图分类与 LoRA 训练（见 training/README.md，独立安装避免污染服务环境）
+# training/requirements-train.txt

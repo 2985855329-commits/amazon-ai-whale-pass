@@ -77,12 +77,12 @@
     return `<div class="welcome" id="welcome">
       <div class="welcome-icon">${icon('spark')}</div>
       <h3>亚马逊运营，一问即达</h3>
-      <p>意图识别 → 混合检索 → 多 Agent 协同 → 证据可追溯的运营结论。支持 Listing 生成、关键词挖掘、合规校验、广告优化、评论洞察与平台政策等多意图并发。</p>
+      <p>意图识别 → 混合检索 → 多 Agent 协同 → 证据可追溯的运营结论。支持 Listing 优化、关键词挖掘、商品合规、订单履约、库存补货、广告分析、评论分析与买家售后等多意图并发。</p>
       <div class="welcome-grid">
         <div class="welcome-card" data-example="1"><b>Listing 文案生成</b><small>标题、五点与 A+ 结构化创作</small></div>
         <div class="welcome-card" data-example="2"><b>合规风险校验</b><small>禁词、夸大宣传与侵权拦截</small></div>
         <div class="welcome-card" data-example="3"><b>广告 ACoS 优化</b><small>竞价诊断与否定词推荐</small></div>
-        <div class="welcome-card" data-example="4"><b>评论痛点洞察</b><small>差评归因与竞品差异化机会</small></div>
+        <div class="welcome-card" data-example="4"><b>订单履约追踪</b><small>物流异常件与库存补货预警</small></div>
       </div></div>`;
   }
   function renderAnswer(text) {

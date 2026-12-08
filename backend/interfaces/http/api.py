@@ -184,4 +184,5 @@ def health(request: Request):
             "llm_model": c.llm.model,
             "agent_orchestrator": "langgraph",
             "state_store": "sqlite",
+            "intent_provider": getattr(c.classifier, "provider", "proxy"),
             "retrieval_providers": c.providers}

@@ -116,7 +116,7 @@ class LangGraphFlowTest(unittest.TestCase):
     @staticmethod
     def _route() -> RouteDecision:
         return RouteDecision(
-            strategy="single", intents=(IntentType.LISTING_GENERATION,),
+            strategy="single", intents=(IntentType.LISTING_OPTIMIZATION,),
             collections=("listing_playbook",), agents=("warehouse",),
             needs_clarification=False, reason="test",
         )
@@ -216,7 +216,7 @@ class RetrievalEvaluationTest(unittest.TestCase):
 
 
 class ListingGenerationTest(unittest.TestCase):
-    def test_local_listing_generation(self):
+    def test_local_listing_optimization(self):
         result = container.listing.execute(ListingGenerateCommand(
             query="wireless headphones", product_hint="B09B8V1LZ3",
         ))

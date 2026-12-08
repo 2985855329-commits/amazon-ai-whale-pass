@@ -1,0 +1,19 @@
+# 训练与离线评测专用依赖（与服务运行环境解耦，建议单独 venv）
+# 安装：pip install -r training/requirements-train.txt
+
+torch>=2.2
+transformers>=4.44
+peft>=0.11
+accelerate>=0.30
+numpy>=1.24
+
+# 可选：4bit QLoRA（14B 显存降到 16~20G）
+# bitsandbytes>=0.43
+
+# 可选：ONNX 导出与 CPU 推理（export_onnx / INTENT_MODEL_PATH 指向 onnx 目录）
+# onnx>=1.16
+# onnxruntime>=1.18
+# tokenizers>=0.19
+
+# 可选：数据集规模大时用 HuggingFace datasets 做 streaming（当前脚本不依赖）
+# datasets>=2.19

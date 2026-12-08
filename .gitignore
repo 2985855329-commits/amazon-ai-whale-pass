@@ -18,6 +18,13 @@ data/
 *.sqlite3-wal
 evals/retrieval_report.json
 
+# ===== 训练产物与标注数据（体积大 / 私有，仅本地保留） =====
+training/artifacts/
+training/intent/data/
+training/lora/data/
+evals/intent_report.json
+evals/lora_compare.json
+
 # ===== 环境变量与本地依赖 =====
 .env
 .env.*

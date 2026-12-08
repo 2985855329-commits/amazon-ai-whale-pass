@@ -53,6 +53,21 @@ TOOL_PARAMETERS: dict[str, dict[str, Any]] = {
         "properties": {"query": {"type": "string", "description": "广告指标与优化目标"}},
         "required": ["query"],
     },
+    "order_lookup": {
+        "type": "object",
+        "properties": {"query": {"type": "string", "description": "订单号或 ASIN，用于查询履约状态"}},
+        "required": ["query"],
+    },
+    "fba_inventory": {
+        "type": "object",
+        "properties": {"query": {"type": "string", "description": "SKU 或 ASIN，用于查询 FBA 库存"}},
+        "required": ["query"],
+    },
+    "replenishment_advice": {
+        "type": "object",
+        "properties": {"query": {"type": "string", "description": "SKU 或 ASIN，用于计算补货建议"}},
+        "required": ["query"],
+    },
 }
 
 TOOL_DESCRIPTIONS: dict[str, str] = {
@@ -64,6 +79,9 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
     "review_insight": "评论情感与痛点主题聚类",
     "risk_score": "按违规等级与证据充分度输出风险评分",
     "ad_optimize": "诊断 ACoS 并输出竞价与否定词建议",
+    "order_lookup": "查询订单履约状态、承运商、运单号与异常件",
+    "fba_inventory": "查询 FBA 可售、在途与预留库存",
+    "replenishment_advice": "按销量、在途与提前期输出补货点和建议补货量",
 }
 
 

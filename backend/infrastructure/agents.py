@@ -1,6 +1,6 @@
 """亚马逊运营专业 Agent 与 Function Calling 工具适配器。
 
-5 个专业 Agent：运营总控、Listing 创作、合规审核、客服消息、广告优化。
+6 个专业 Agent：运营总控、Listing 优化、商品合规、买家售后、广告分析、库存履约。
 工具通过 ToolSubsystem 注册，全部返回结构化回执并带失败降级。
 """
 from __future__ import annotations
@@ -11,8 +11,14 @@ from ..domain.agent import (
     AGENT_META, AgentOutput, AgentRole, HarnessContext, ITool, ToolResult, ToolSubsystem,
 )
 from ..domain.shared import clamp
+from .business_data import BusinessDataStore
 from .external.catalog import OfflineProductCatalog, ProductCatalog
 from .retrieval import InMemoryMilvusStore, lex_tokens
+
+
+def _find_asin(text: str) -> str:
+    match = re.search(r"\b[A-Z0-9]{10}\b", text.upper())
+    return match.group(0) if match else ""
 
 
 class _Tool(ITool):
@@ -177,13 +183,88 @@ class AdOptimizeTool(_Tool):
         })
 
 
+class OrderLookupTool(_Tool):
+    def __init__(self, data: BusinessDataStore | None = None) -> None:
+        super().__init__("order_lookup", "查询订单履约状态、承运商、运单号、时效异常与处置建议")
+        self.data = data
+
+    def invoke(self, args: dict) -> ToolResult:
+        query = str(args.get("query", ""))
+        rows = self.data.list("order_fulfillment", 200) if self.data else []
+        asin = _find_asin(query)
+        order_id = re.search(r"ORDER-[A-Z0-9]+", query.upper())
+        matched = [row for row in rows
+                   if (asin and row.get("asin") == asin)
+                   or (order_id and row.get("order_id") == order_id.group(0))]
+        if not matched:
+            return ToolResult(False, {}, "未匹配到订单，请提供 ASIN 或订单号")
+        row = matched[0]
+        return ToolResult(True, {
+            "order_id": row.get("order_id"), "asin": row.get("asin"),
+            "status": row.get("status"), "fulfillment_status": row.get("fulfillment_status"),
+            "carrier": row.get("carrier"), "tracking_no": row.get("tracking_no"),
+            "eta_days": row.get("eta_days"), "late": row.get("late"),
+            "exception": row.get("exception"), "exception_type": row.get("exception_type"),
+            "action": ("触发异常件工单并主动同步买家" if row.get("exception")
+                       else "按 SLA 同步轨迹，迟发订单需报备" if row.get("late")
+                       else "正常履约，按节点更新轨迹"),
+        })
+
+
+class FbaInventoryTool(_Tool):
+    def __init__(self, data: BusinessDataStore | None = None) -> None:
+        super().__init__("fba_inventory", "查询 FBA 可售、在途、预留库存与库存健康度")
+        self.data = data
+
+    def invoke(self, args: dict) -> ToolResult:
+        query = str(args.get("query", ""))
+        rows = self.data.list("fba_inventory", 200) if self.data else []
+        asin = _find_asin(query)
+        matched = [row for row in rows if not asin or row.get("asin") == asin]
+        if not matched:
+            return ToolResult(False, {}, "未匹配到 FBA 库存记录")
+        return ToolResult(True, {
+            "records": matched[:3],
+            "total_available": sum(int(row.get("available", 0)) for row in matched),
+            "total_inbound": sum(int(row.get("inbound", 0)) for row in matched),
+        })
+
+
+class ReplenishmentAdviceTool(_Tool):
+    def __init__(self, data: BusinessDataStore | None = None) -> None:
+        super().__init__("replenishment_advice", "按销量、在途与采购提前期输出补货点和建议补货量")
+        self.data = data
+
+    def invoke(self, args: dict) -> ToolResult:
+        query = str(args.get("query", ""))
+        rows = self.data.list("fba_replenishment", 200) if self.data else []
+        asin = _find_asin(query)
+        matched = [row for row in rows if not asin or row.get("asin") == asin]
+        if not matched:
+            return ToolResult(False, {}, "未匹配到补货建议记录")
+        row = matched[0]
+        risk = "断货风险" if float(row.get("days_of_cover", 99)) <= float(row.get("lead_time", 0)) + 7 \
+            else "库存健康"
+        return ToolResult(True, {
+            "sku": row.get("sku"), "asin": row.get("asin"),
+            "sales_velocity": row.get("sales_velocity"),
+            "days_of_cover": row.get("days_of_cover"), "lead_time": row.get("lead_time"),
+            "reorder_point": row.get("reorder_point"),
+            "suggested_qty": row.get("suggested_qty"), "risk": risk,
+            "action": ("发起补货审批并核对在途" if risk == "断货风险"
+                       else "维持当前补货节奏，7 天复核"),
+        })
+
+
 def build_tool_subsystem(store: InMemoryMilvusStore,
-                         catalog: ProductCatalog | None = None) -> ToolSubsystem:
+                         catalog: ProductCatalog | None = None,
+                         data: BusinessDataStore | None = None) -> ToolSubsystem:
     subsystem = ToolSubsystem()
     for tool in (
         KnowledgeSearchTool(store), AsinLookupTool(catalog or OfflineProductCatalog()),
         KeywordResearchTool(), ListingDraftTool(), ComplianceCheckTool(),
         ReviewInsightTool(), RiskScoreTool(), AdOptimizeTool(),
+        OrderLookupTool(data), FbaInventoryTool(data), ReplenishmentAdviceTool(data),
     ):
         subsystem.register(tool)
     return subsystem
@@ -305,6 +386,24 @@ class AdsAgent(BaseSpecialistAgent):
                 f"{ad.get('review_after_hours', 48)} 小时后复核曝光变化。")
 
 
+class InventoryFulfillmentAgent(BaseSpecialistAgent):
+    role = AgentRole.INVENTORY
+    tool_names = ("order_lookup", "fba_inventory", "replenishment_advice")
+    focus = "订单履约状态追踪、异常件处置与 FBA 库存补货建议，关键操作须人工确认。"
+
+    def _compose(self, ctx, payloads) -> str:
+        order = payloads.get("order_lookup", {})
+        inventory = payloads.get("fba_inventory", {})
+        replenish = payloads.get("replenishment_advice", {})
+        return (f"订单 {order.get('order_id', '-')} 状态 {order.get('status', '-')}，"
+                f"承运商 {order.get('carrier', '-')} / 运单 {order.get('tracking_no', '-')}，"
+                f"异常 {order.get('exception_type') or '无'}，处置：{order.get('action', '按 SLA 跟进')}。"
+                f"FBA 可售 {inventory.get('total_available', 0)} / 在途 {inventory.get('total_inbound', 0)}；"
+                f"补货风险「{replenish.get('risk', '待评估')}」，"
+                f"可售天数 {replenish.get('days_of_cover', '-')}、建议补货 {replenish.get('suggested_qty', 0)} 件。"
+                "取消、退款与补货单须经人工审批后执行。")
+
+
 def build_agents() -> dict[AgentRole, BaseSpecialistAgent]:
     return {
         role: cls() for role, cls in (
@@ -313,6 +412,7 @@ def build_agents() -> dict[AgentRole, BaseSpecialistAgent]:
             (AgentRole.RISK, ComplianceAgent),
             (AgentRole.SERVICE, ServiceAgent),
             (AgentRole.SETTLEMENT, AdsAgent),
+            (AgentRole.INVENTORY, InventoryFulfillmentAgent),
         )
     }
 

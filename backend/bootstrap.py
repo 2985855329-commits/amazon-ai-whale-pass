@@ -29,7 +29,7 @@ from .domain.observability import (
 )
 from .infrastructure.agents import build_agents, build_tool_subsystem
 from .infrastructure.evaluation_store import InMemoryBadcaseRepository, InMemoryEvalRepository
-from .infrastructure.intent_classifier import FineTunedBertIntentClassifier
+from .infrastructure.intent_classifier import build_intent_classifier
 from .infrastructure.knowledge_seed import DOCUMENTS, GRAPH_EDGES
 from .infrastructure.langgraph_flow import LangGraphAgentFlow
 from .infrastructure.business_data import BusinessDataStore
@@ -82,7 +82,7 @@ class Container:
         ])
 
         # --- 意图 / Agent / LLM ---
-        classifier = FineTunedBertIntentClassifier()
+        classifier, intent_provider = build_intent_classifier(s)
         routing_policy = IntentRoutingPolicy(
             s.intent_high_confidence, s.intent_accept_threshold,
             s.intent_secondary_delta, s.max_parallel_intents,
@@ -92,7 +92,7 @@ class Container:
         business_data = BusinessDataStore(s.business_db_path)
         if not business_data.list("products", 1):
             business_data.seed(OFFLINE_PRODUCTS)
-        tools = build_tool_subsystem(vector_store, catalog)
+        tools = build_tool_subsystem(vector_store, catalog, business_data)
         agents = build_agents()
         harness = Harness(
             InstructionSubsystem(), tools,
@@ -122,6 +122,7 @@ class Container:
             "state_store": type(state).__name__.replace("StateRepository", "").lower(),
             "cache": cache.provider,
             "tasks": dispatcher.provider,
+            "intent": intent_provider,
         })
         decay = ConfidenceDecayService(s.memory_half_life_hours)
         forgetting = ForgettingPolicy(s.memory_forget_threshold)

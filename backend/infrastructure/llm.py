@@ -14,7 +14,7 @@ from ..domain.shared import token_estimate
 I = IntentType
 
 PLAYBOOK: dict[IntentType, dict[str, object]] = {
-    I.LISTING_GENERATION: {
+    I.LISTING_OPTIMIZATION: {
         "conclusion": "Listing 采用「品牌 + 核心词 + 关键属性 + 场景」结构，标题控制在 80 字符内，五点按卖点—材质—场景—规格—售后组织，A+ 使用参数与场景模块。",
         "steps": ("标题核心词前置，禁止重复堆词与主观评价词（best / No.1）",
                   "五点每点 100-200 字符，首点突出核心差异点，不写价格与促销",
@@ -42,8 +42,8 @@ PLAYBOOK: dict[IntentType, dict[str, object]] = {
                   "同一痛点 30 日新增超 10 条触发产品迭代工单"),
         "risk": "差评回复禁止要求改评或提供补偿换好评；不得泄露买家个人信息。",
     },
-    I.BUYER_MESSAGE: {
-        "conclusion": "买家消息按确认诉求 → 核对订单 → 给出方案 → 明确时效 → 跟进闭环组织，首响不超过 24 小时（Prime 12 小时）。",
+    I.BUYER_AFTER_SALES: {
+        "conclusion": "买家售后按确认诉求 → 核对订单 → 给出方案 → 明确时效 → 跟进闭环组织，首响不超过 24 小时（Prime 12 小时）。",
         "steps": ("识别消息意图（咨询/退货/换货/投诉）并引用对应平台政策口径",
                   "核对订单与物流状态后给出可执行方案与时间节点",
                   "退款与补发动作留存审批记录，负反馈回流 Badcase 池"),
@@ -56,19 +56,19 @@ PLAYBOOK: dict[IntentType, dict[str, object]] = {
                   "否定词添加后 48 小时复核曝光变化，避免误杀高潜词"),
         "risk": "竞价与预算调整须记录调价前后指标，低样本量下不得频繁改动。",
     },
-    I.COMPETITOR_ANALYSIS: {
-        "conclusion": "选取 BSR 前 20 且价格带相近的竞品，对评论做主题聚类，将高频差评点转化为差异化卖点，输出价格带与卖点对标结论。",
-        "steps": ("抓取竞品评论按主题聚类，统计痛点频次与情感强度",
-                  "对标价格、评分、Review 数、BSR、主图、标题与 A+ 模块数",
-                  "将痛点映射为产品改进项与 Listing 文案切入点"),
-        "risk": "竞品数据仅用于内部分析，不得复制文案与图片；结论须标注抓取日期。",
+    I.ORDER_FULFILLMENT: {
+        "conclusion": "订单履约按 Pending → Unshipped → Shipped → Delivered 状态流转，迟发率红线 4%、取消率 2.5%、有效追踪率 95%；轨迹停滞超 72 小时按异常件升级。",
+        "steps": ("核对订单状态与承运商轨迹，确认是否已发货并上传有效追踪号",
+                  "异常件先向承运商开查并同步买家进度，不承诺未确认送达时间",
+                  "丢件确认后走补发或退款审批，批量异常按承运商维度复盘"),
+        "risk": "赔付金额、退款与补发操作须人工审批留痕，不得未经核实即承诺补偿。",
     },
-    I.POLICY_QA: {
-        "conclusion": "平台政策按生效日期标注版本，账号健康红线为 ODR<1%、迟发率<4%、取消率<2.5%、有效追踪率>95%；超期条目自动降权。",
-        "steps": ("核对问题所属类目与政策适用站点，引用带生效日期的知识条目",
-                  "主图须白底且商品占比 85% 以上，附图不得含促销文字与第三方 Logo",
-                  "高危违规须提交 POA 行动计划，知识库版本过期触发人工复核"),
-        "risk": "政策以 Seller Central 最新公告为准，回答须提示复核生效日期。",
+    I.INVENTORY_REPLENISHMENT: {
+        "conclusion": "补货点 = 日均销量 ×（采购提前期 + 入仓缓冲）+ 安全库存；可售天数低于提前期 + 7 天触发断货预警，在途库存须计入可用预测。",
+        "steps": ("按 SKU 核算销量、可售天数、在途与预留库存，识别断货风险",
+                  "生成补货单（SKU、数量、预计到仓日、责任方），超阈值金额走审批",
+                  "到仓后 48 小时复核销量恢复与广告投放节奏"),
+        "risk": "旺季安全库存与长期滞销 SKU 需分别处理，仓储费与库龄附加费纳入决策。",
     },
 }
 
@@ -119,7 +119,7 @@ class LocalQwenAdapter:
                     finish_reason="tool_calls",
                     tool_calls=calls,
                 )
-        primary = req.intents[0] if req.intents else I.LISTING_GENERATION
+        primary = req.intents[0] if req.intents else I.LISTING_OPTIMIZATION
         playbook = PLAYBOOK[primary]
         labels = "、".join(INTENT_META[i].label for i in req.intents)
 

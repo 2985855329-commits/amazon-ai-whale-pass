@@ -36,6 +36,11 @@ class Settings:
     app_version: str = "1.1.0"
 
     # --- 意图分流（微调 BERT 分类头） ---
+    intent_provider: str = "proxy"  # proxy | bert（bert 需 training/artifacts 权重，缺失自动回落）
+    intent_model_path: str = ""
+    intent_thresholds_path: str = ""
+    intent_device: str = "cpu"
+    intent_max_length: int = 128
     intent_high_confidence: float = 0.72
     intent_accept_threshold: float = 0.38
     intent_secondary_delta: float = 0.38
@@ -138,6 +143,11 @@ class Settings:
         return cls(
             app_name=os.getenv("APP_NAME", base.app_name),
             app_version=os.getenv("APP_VERSION", base.app_version),
+            intent_provider=os.getenv("INTENT_PROVIDER", base.intent_provider).lower(),
+            intent_model_path=os.getenv("INTENT_MODEL_PATH", base.intent_model_path),
+            intent_thresholds_path=os.getenv("INTENT_THRESHOLDS_PATH", base.intent_thresholds_path),
+            intent_device=os.getenv("INTENT_DEVICE", base.intent_device),
+            intent_max_length=_env_int("INTENT_MAX_LENGTH", base.intent_max_length),
             intent_high_confidence=_env_float("INTENT_HIGH_CONFIDENCE", base.intent_high_confidence),
             intent_accept_threshold=_env_float("INTENT_ACCEPT_THRESHOLD", base.intent_accept_threshold),
             intent_secondary_delta=_env_float("INTENT_SECONDARY_DELTA", base.intent_secondary_delta),

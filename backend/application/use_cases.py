@@ -314,7 +314,7 @@ class AgentTopologyUseCase:
                      "phases": ["PLAN", "ROUTE", "ACT", "OBSERVE", "REFLECT", "SYNTHESIZE"],
                      "degradation": "工具异常 → Agent 降级 → 协调 Agent 保守汇总"},
             "environment": c.harness.environment.snapshot(
-                RouteDecision("single", (IntentType.LISTING_GENERATION,),
+                RouteDecision("single", (IntentType.LISTING_OPTIMIZATION,),
                               ("listing_playbook",), ("coordinator",), False, "")
             ),
             "checkpoints": c.harness.state.checkpoints[-12:],
@@ -375,7 +375,7 @@ class FeedbackUseCase:
         c.badcases.record_training(triage["training_item"])
         c.eval_repo.add_sample(EvalSample(
             triage["eval_item"]["sample_id"], cmd.query,
-            cmd.intent_hint or "listing_generation",
+            cmd.intent_hint or "listing_optimization",
             tuple(cmd.expected_doc_ids), tuple(triage["eval_item"]["keywords"]),
         ))
         if cmd.intent_hint in {i.value for i in IntentType}:
@@ -426,7 +426,7 @@ class RegressionUseCase:
             try:
                 intent = IntentType(sample.intent)
             except ValueError:
-                intent = IntentType.LISTING_GENERATION
+                intent = IntentType.LISTING_OPTIMIZATION
             meta = INTENT_META[intent]
             route = RouteDecision("single", (intent,), (meta.collection,), meta.agents,
                                   False, "评测集回归")
@@ -515,7 +515,7 @@ class ListingGenerationUseCase:
             raise ValueError("query 或 product_hint 至少填写一个")
         session = c.sessions.get(cmd.session_id or new_id("sess"))
         route = RouteDecision(
-            strategy="single", intents=(IntentType.LISTING_GENERATION,),
+            strategy="single", intents=(IntentType.LISTING_OPTIMIZATION,),
             collections=("listing_playbook", "keyword_corpus"),
             agents=("warehouse", "risk", "coordinator"),
             needs_clarification=False, reason="Listing 生成专用链路",
@@ -534,7 +534,7 @@ class ListingGenerationUseCase:
             cmd.tone, cmd.target_audience,
         )
         req = GenerationRequest(
-            query=query, intents=(IntentType.LISTING_GENERATION,),
+            query=query, intents=(IntentType.LISTING_OPTIMIZATION,),
             evidence=retrieval.context, strategy="single",
             session_context=session.recent(2),
         )
@@ -559,9 +559,9 @@ class ListingGenerationUseCase:
         scan_text = "\n".join([draft["title"], *draft["bullets"]])
         with c.tracer.span("listing_compliance_scan", "Compliance"):
             scan = c.compliance_scanner.scan(scan_text)
-        c.metrics.inc("listing_generation_total")
+        c.metrics.inc("listing_optimization_total")
         c.metrics.observe("token_consumption", gen.total_tokens)
-        c.business_metrics.record("listing_generation", scan.pass_rate, {
+        c.business_metrics.record("listing_optimization", scan.pass_rate, {
             "asin": product.get("asin", ""), "risk_level": scan.risk_level,
             "model": gen.model,
         })
@@ -580,7 +580,7 @@ class ListingGenerationUseCase:
             c.state.add_approval(record)
             approval = record.as_dict()
 
-        session.add_turn(ChatTurn(query, draft["title"], "listing_generation", tokens=gen.total_tokens))
+        session.add_turn(ChatTurn(query, draft["title"], "listing_optimization", tokens=gen.total_tokens))
         c.sessions.save(session)
         return {
             **draft,
@@ -766,6 +766,9 @@ class DataSyncUseCase:
                             count += 1
                 else:
                     count = store.seed(OFFLINE_PRODUCTS)
+            elif entity in ("order_fulfillment", "fba_replenishment"):
+                # 履约与补货明细由离线种子或 SP-API 订单/FBA 接口派生
+                count = store.seed(OFFLINE_PRODUCTS)
             elif entity == "ad_metrics":
                 if client.configured:
                     payload = client.advertising_report(

@@ -1,5 +1,5 @@
-"""亚马逊运营知识库种子数据（平台政策 / 类目规则 / 禁词库 / 历史优质 Listing /
-客服 SOP / 广告策略 / 评论洞察 / 图片规范）与业务知识图谱、评测集。"""
+"""亚马逊运营知识库种子数据（Listing 优化 / 关键词 / 商品合规 / 订单履约 /
+库存补货 / 广告分析 / 评论分析 / 买家售后）与业务知识图谱、评测集。"""
 from __future__ import annotations
 
 from ..domain.evaluation import EvalSample
@@ -10,7 +10,7 @@ I = IntentType
 
 DOCUMENTS: list[KnowledgeDocument] = [
     KnowledgeDocument(
-        "KB-001", "亚马逊 Listing 标题撰写规范", I.LISTING_GENERATION, "listing_playbook",
+        "KB-001", "亚马逊 Listing 标题撰写规范", I.LISTING_OPTIMIZATION, "listing_playbook",
         "亚马逊商家品牌规范 2026Q1",
         "标题结构推荐：品牌名 + 核心关键词 + 关键属性（尺寸/容量/颜色/材质）+ 适用场景 + 型号。"
         "长度控制在 80 字符以内（部分类目 200 字符），核心词前置，禁止重复堆砌同一词汇、"
@@ -19,7 +19,7 @@ DOCUMENTS: list[KnowledgeDocument] = [
         ("标题", "核心关键词", "字符", "品牌"), ("Listing", "关键词挖掘", "合规校验", "类目规则"),
         0.96, "2026-01-18", 48, 2),
     KnowledgeDocument(
-        "KB-002", "五点描述与 A+ 内容规范", I.LISTING_GENERATION, "listing_playbook",
+        "KB-002", "五点描述与 A+ 内容规范", I.LISTING_OPTIMIZATION, "listing_playbook",
         "亚马逊内容质量指南 2026",
         "五点描述每点 100-200 字符，首点写核心卖点，后续依次覆盖材质工艺、使用场景、"
         "规格参数、售后保障；每点首字母大写短语化，禁止写入价格、促销、竞品对比与主观夸大。"
@@ -83,7 +83,7 @@ DOCUMENTS: list[KnowledgeDocument] = [
         ("QA", "差评回复", "致歉", "双签"), ("评论洞察", "客服消息", "合规校验", "平台政策"),
         0.92, "2026-01-19", 47, 2),
     KnowledgeDocument(
-        "KB-009", "买家消息回复 SOP 与时效", I.BUYER_MESSAGE, "message_sop",
+        "KB-009", "买家消息回复 SOP 与时效", I.BUYER_AFTER_SALES, "message_sop",
         "客服响应规范 2026Q1",
         "买家站内信首响不超过 24 小时（Prime 客户 12 小时），节假日须配置自动回复说明时效。"
         "回复结构：确认诉求 → 核对订单与物流状态 → 给出可执行方案 → 明确时间节点 → 后续跟进。"
@@ -92,7 +92,7 @@ DOCUMENTS: list[KnowledgeDocument] = [
         ("站内信", "首响", "退货", "审批"), ("客服消息", "平台政策", "评论洞察", "合规校验"),
         0.94, "2026-01-21", 58, 2),
     KnowledgeDocument(
-        "KB-010", "素评征集与合规话术", I.BUYER_MESSAGE, "message_sop",
+        "KB-010", "素评征集与合规话术", I.BUYER_AFTER_SALES, "message_sop",
         "评论征集合规指南 2026",
         "只能通过平台官方「请求评论」功能征集评价，禁止在消息中提供 incentive（折扣/赠品/退款）"
         "换取好评，禁止按情感倾向选择性邀请。合规话术示例："
@@ -119,85 +119,87 @@ DOCUMENTS: list[KnowledgeDocument] = [
         ("否定词", "搜索词报告", "精准否定", "词组否定"), ("广告优化", "关键词", "评论洞察", "Badcase"),
         0.93, "2026-01-16", 64, 3),
     KnowledgeDocument(
-        "KB-013", "竞品评论痛点挖掘方法", I.COMPETITOR_ANALYSIS, "competitor_corpus",
-        "竞品分析框架 V2.8",
-        "选取 BSR 前 20 且价格带相近的竞品，抓取 1-4 星评论按主题聚类，"
-        "统计各痛点出现频次与情感强度，识别竞品高频差评点作为差异化卖点。"
-        "输出包含：痛点原话摘录、出现次数、可对应产品改进项、Listing 文案切入点。"
-        "抓取数据仅用于内部分析，不得复制竞品文案与图片。",
-        ("BSR", "痛点聚类", "差异化", "卖点"), ("竞品", "评论洞察", "Listing", "关键词"),
-        0.91, "2026-01-14", 56, 2),
+        "KB-013", "订单履约状态与时效 SOP", I.ORDER_FULFILLMENT, "order_fulfillment_sop",
+        "订单履约操作规范 2026",
+        "订单状态流：Pending → Unshipped → Shipped → Delivered，FBA 订单由平台配送，"
+        "自配送订单须在承诺时效内发货并上传有效追踪号。迟发率红线 4%、取消率 2.5%、"
+        "有效追踪率 95%。异常件（地址异常、包裹丢失、签收争议）须 24 小时内建工单，"
+        "先核实物流轨迹再决定补发或退款，赔付金额与补发操作需审批留痕。",
+        ("订单", "发货", "追踪", "迟发率"), ("订单履约", "物流追踪", "异常件", "售后"),
+        0.95, "2026-01-24", 72, 2),
     KnowledgeDocument(
-        "KB-014", "竞品定价与卖点对比", I.COMPETITOR_ANALYSIS, "competitor_corpus",
-        "竞品对标模板 2026Q1",
-        "对标维度：价格、评分、Review 数、BSR 排名、主图风格、标题关键词、五点结构、"
-        "A+ 模块数、FBA 配送标识。价格带分析按同类目中位数±20% 划分，"
-        "低于中位数 20% 需评估毛利可行性，高于中位数 20% 需有明确差异化支撑。"
-        "对比结论须标注数据抓取日期，避免用于实时定价决策。",
-        ("价格带", "评分", "BSR", "对标"), ("竞品", "广告优化", "关键词", "平台政策"),
-        0.89, "2026-01-12", 42, 1),
+        "KB-014", "物流轨迹查询与异常件升级", I.ORDER_FULFILLMENT, "order_fulfillment_sop",
+        "异常件处置手册 2026",
+        "轨迹查询以承运商官网与 SP-API 返回为准，状态停滞超过 72 小时视为异常；"
+        "先向承运商开查（trace），同步告知买家进度，不承诺未确认的送达时间。"
+        "丢件确认后按订单金额走补发或全额退款，保留运单号与开查回执；"
+        "批量异常按承运商维度汇总并触发履约复盘。",
+        ("轨迹", "停滞", "丢件", "补发"), ("订单履约", "承运商", "售后", "审批"),
+        0.93, "2026-01-20", 61, 3),
     KnowledgeDocument(
-        "KB-015", "平台政策与账号健康规则", I.POLICY_QA, "policy_qa",
-        "卖家政策汇编 2026",
-        "账号健康指标：订单缺陷率（ODR）<1%、迟发率<4%、取消率<2.5%、有效追踪率>95%。"
-        "刷单、操纵评论、站外交易、侵权为高危违规，首次警告需提交 POA（行动计划），"
-        "二次违规可能冻结资金。政策更新以 Seller Central 公告为准，"
-        "知识库按生效日期标注版本，超期条目自动降权并触发人工复核。",
-        ("ODR", "迟发率", "POA", "账号健康"), ("平台政策", "合规校验", "客服消息", "类目规则"),
-        0.97, "2026-01-26", 88, 1),
+        "KB-015", "FBA 库存健康与补货点计算", I.INVENTORY_REPLENISHMENT, "inventory_replenishment_rules",
+        "FBA 补货管理规范 2026",
+        "补货点 = 日均销量 ×（采购提前期 + 入仓上架缓冲）+ 安全库存。"
+        "可售天数低于「提前期 + 7 天」触发断货预警；在途库存须计入可用预测，"
+        "避免重复补货。旺季前按历史峰值上调安全库存，长期滞销SKU评估移除或清仓，"
+        "仓储费与库龄超过 365 天的附加费纳入补货决策。",
+        ("补货点", "可售天数", "安全库存", "在途"), ("库存补货", "FBA", "断货", "仓储费"),
+        0.96, "2026-01-25", 84, 1),
     KnowledgeDocument(
-        "KB-016", "类目规则与商品图片规范", I.POLICY_QA, "policy_qa",
-        "主图与类目规范 2026",
-        "主图要求：纯白背景（RGB 255/255/255）、商品占比 85% 以上、"
-        "无水印无文字无边框、无辅助道具、不得展示未包含在商品内的配件。"
-        "附图可展示场景、尺寸对比与细节，但不得包含促销文字与第三方 Logo。"
-        "部分类目（服饰、美妆、食品）有额外资质与标签要求，上架前须核对类目审核清单。",
-        ("主图", "白底", "占比", "类目审核"), ("图片规范", "类目规则", "Listing", "合规校验"),
-        0.95, "2026-01-13", 69, 2),
+        "KB-016", "断货预警与补货审批流", I.INVENTORY_REPLENISHMENT, "inventory_replenishment_rules",
+        "库存异常处理 SOP 2026",
+        "断货风险按 SKU 粒度评估：先核对在途与预留库存，再判断能否从其他站点调拨。"
+        "补货单需列明 SKU、数量、预计到仓日与责任方，超阈值金额触发人工审批；"
+        "已断货商品优先恢复广告投放节奏与 Listing 排名，到仓后 48 小时复核销量恢复情况。"
+        "账号健康红线（ODR<1%、迟发率<4%）同步纳入库存决策。",
+        ("断货", "调拨", "补货单", "审批"), ("库存补货", "订单履约", "合规校验", "广告分析"),
+        0.94, "2026-01-15", 67, 2),
 ]
 
 GRAPH_EDGES: list[dict] = [
     {"source": "Listing", "relation": "依赖", "target": "关键词挖掘"},
     {"source": "Listing", "relation": "受约束于", "target": "合规校验"},
     {"source": "Listing", "relation": "展示", "target": "图片规范"},
-    {"source": "关键词挖掘", "relation": "来源于", "target": "竞品评论"},
-    {"source": "关键词挖掘", "relation": "汇入", "target": "广告优化"},
-    {"source": "合规校验", "relation": "拦截", "target": "夸大宣传"},
-    {"source": "合规校验", "relation": "触发", "target": "人工审批"},
-    {"source": "评论洞察", "relation": "提炼", "target": "差评痛点"},
-    {"source": "差评痛点", "relation": "驱动", "target": "产品迭代"},
-    {"source": "客服消息", "relation": "引用", "target": "平台政策"},
-    {"source": "客服消息", "relation": "禁止", "target": "好评返现"},
-    {"source": "广告优化", "relation": "依赖", "target": "ACoS"},
-    {"source": "广告优化", "relation": "输出", "target": "否定词"},
-    {"source": "竞品", "relation": "对标", "target": "BSR"},
-    {"source": "平台政策", "relation": "约束", "target": "账号健康"},
+    {"source": "关键词挖掘", "relation": "来源于", "target": "搜索词报告"},
+    {"source": "关键词挖掘", "relation": "汇入", "target": "广告分析"},
+    {"source": "商品合规", "relation": "拦截", "target": "夸大宣传"},
+    {"source": "商品合规", "relation": "触发", "target": "人工审批"},
+    {"source": "评论分析", "relation": "提炼", "target": "差评痛点"},
+    {"source": "差评痛点", "relation": "驱动", "target": "Listing 优化"},
+    {"source": "买家售后", "relation": "引用", "target": "订单履约"},
+    {"source": "买家售后", "relation": "禁止", "target": "好评返现"},
+    {"source": "订单履约", "relation": "追踪", "target": "物流轨迹"},
+    {"source": "订单履约", "relation": "约束", "target": "迟发率"},
+    {"source": "库存补货", "relation": "依赖", "target": "可售天数"},
+    {"source": "库存补货", "relation": "触发", "target": "断货预警"},
+    {"source": "广告分析", "relation": "依赖", "target": "ACoS"},
+    {"source": "广告分析", "relation": "输出", "target": "否定词"},
     {"source": "Badcase", "relation": "驱动", "target": "模型迭代"},
 ]
 
 EVAL_SAMPLES: list[EvalSample] = [
-    EvalSample("EV-01", "帮我写一个蓝牙耳机的标题和五点描述", "listing_generation",
+    EvalSample("EV-01", "帮我写一个蓝牙耳机的标题和五点描述", "listing_optimization",
                ("KB-001", "KB-002"), ("标题", "五点", "卖点")),
     EvalSample("EV-02", "这个关键词怎么埋词，Search Terms 有什么限制", "keyword_mining",
                ("KB-003", "KB-004"), ("埋词", "Search Terms", "类目")),
     EvalSample("EV-03", "Listing 里写 best 和 No.1 会不会违规", "compliance_check",
                ("KB-005", "KB-006"), ("禁词", "夸大", "侵权")),
-    EvalSample("EV-04", "差评集中在尺寸不符，怎么归因和改进", "review_insight",
-               ("KB-007", "KB-008"), ("差评", "痛点", "情感")),
-    EvalSample("EV-05", "买家问什么时候发货，站内信怎么回复", "buyer_message",
-               ("KB-009", "KB-010"), ("站内信", "话术", "时效")),
+    EvalSample("EV-04", "订单迟迟没发货，迟发率红线是多少", "order_fulfillment",
+               ("KB-013", "KB-014"), ("发货", "迟发率", "异常件")),
+    EvalSample("EV-05", "FBA 可售天数怎么算，什么时候该补货", "inventory_replenishment",
+               ("KB-015", "KB-016"), ("补货点", "可售天数", "断货")),
     EvalSample("EV-06", "广告 ACoS 35% 高于毛利率，怎么调竞价和否定词", "ad_optimization",
                ("KB-011", "KB-012"), ("ACoS", "竞价", "否定词")),
-    EvalSample("EV-07", "怎么从竞品评论里挖差异化卖点", "competitor_analysis",
-               ("KB-013", "KB-014"), ("竞品", "痛点", "差异化")),
-    EvalSample("EV-08", "主图有哪些规范要求，ODR 红线是多少", "policy_qa",
-               ("KB-015", "KB-016"), ("主图", "白底", "ODR")),
+    EvalSample("EV-07", "差评集中在尺寸不符，怎么归因和改进", "review_insight",
+               ("KB-007", "KB-008"), ("差评", "痛点", "情感")),
+    EvalSample("EV-08", "买家要求退货，站内信怎么回复才算合规", "buyer_after_sales",
+               ("KB-009", "KB-010"), ("退货", "话术", "审批")),
 ]
 
 EXAMPLE_QUESTIONS = [
-    "帮我写一款蓝牙耳机的亚马逊标题和五点描述",
-    "Listing 里用了 best 和 No.1，帮我做合规校验并给出替换建议",
+    "帮我优化一款蓝牙耳机的亚马逊标题和五点描述",
+    "Listing 里用了 best 和 No.1，帮我做商品合规校验并给出替换建议",
     "广告 ACoS 35% 高于毛利率，怎么调竞价和加否定词？",
-    "差评集中在尺寸不符和包装破损，如何做情感分析和痛点归因？",
-    "竞品评论里高频抱怨是什么，怎么提炼差异化卖点？",
+    "订单还没发货，物流轨迹停滞两天了怎么处理？",
+    "这款 SKU 库存还能卖几天，什么时候该补货？",
 ]

@@ -1,0 +1,32 @@
+// 意图分类标注模板：每行一个样本，labels 支持多标签
+// 目标规模：每类 200~300 条，总计 1600~2400 条；先跑 validate_dataset 看分布
+{"text": "帮我给这款降噪蓝牙耳机写一个标题和五点描述，受众是通勤人群", "labels": ["listing_optimization"], "source": "seed"}
+{"text": "标题太长了被截断，压缩到 150 字符以内，保留核心卖点", "labels": ["listing_optimization"], "source": "seed"}
+{"text": "把这段五点描述改成更口语化的风格，别那么像说明书", "labels": ["listing_optimization"], "source": "seed"}
+{"text": "A+ 页面文案帮我想三个模块，突出续航和佩戴舒适", "labels": ["listing_optimization"], "source": "seed"}
+{"text": "这款耳机的核心关键词有哪些，帮我挖一批长尾词", "labels": ["keyword_mining"], "source": "seed"}
+{"text": "搜索词报告里哪些词该加否定，哪些该提价", "labels": ["keyword_mining", "ad_optimization"], "source": "seed"}
+{"text": "把高频出单词埋进标题和五点，给我一个埋词方案", "labels": ["keyword_mining", "listing_optimization"], "source": "seed"}
+{"text": "给我一份词根表，按搜索量分三层", "labels": ["keyword_mining"], "source": "seed"}
+{"text": "这段文案里有没有会被判夸大的禁词", "labels": ["compliance_check"], "source": "seed"}
+{"text": "我想写 FDA approved，会不会违规", "labels": ["compliance_check"], "source": "seed"}
+{"text": "标题里能不能出现 best seller，帮我校验一下整段 Listing", "labels": ["compliance_check"], "source": "seed"}
+{"text": "把这段描述改到合规为止，直接给我可以上架的版本", "labels": ["compliance_check", "listing_optimization"], "source": "seed"}
+{"text": "这个订单显示已发货但两天没动静，帮我查物流轨迹", "labels": ["order_fulfillment"], "source": "seed"}
+{"text": "迟发率快到 4% 红线了，订单履约该怎么排优先级", "labels": ["order_fulfillment"], "source": "seed"}
+{"text": "订单轨迹停滞 72 小时以上，异常件按什么流程升级", "labels": ["order_fulfillment"], "source": "seed"}
+{"text": "客户催单说要取消订单，我这边还能怎么处理", "labels": ["order_fulfillment", "buyer_after_sales"], "source": "seed"}
+{"text": "这款 SKU 还能卖几天，什么时候该补货", "labels": ["inventory_replenishment"], "source": "seed"}
+{"text": "FBA 可售库存快断了，帮我算补货点和建议数量", "labels": ["inventory_replenishment"], "source": "seed"}
+{"text": "在途库存什么时候到仓，要不要先调拨其他站点", "labels": ["inventory_replenishment"], "source": "seed"}
+{"text": "补货单超过金额阈值了，走什么审批流程", "labels": ["inventory_replenishment"], "source": "seed"}
+{"text": "广告 ACoS 38% 已经超过毛利率，帮我诊断怎么调", "labels": ["ad_optimization"], "source": "seed"}
+{"text": "这周要不要加预算，哪些广告位该关掉", "labels": ["ad_optimization"], "source": "seed"}
+{"text": "跑了两周没转化的词，给我一份否定关键词清单", "labels": ["ad_optimization", "keyword_mining"], "source": "seed"}
+{"text": "最近 50 条差评主要在抱怨什么，帮我归因", "labels": ["review_insight"], "source": "seed"}
+{"text": "评论里提到漏音的多不多，能不能提炼成改进点", "labels": ["review_insight"], "source": "seed"}
+{"text": "把差评痛点整理成三条卖点，写进五点描述", "labels": ["review_insight", "listing_optimization"], "source": "seed"}
+{"text": "买家问发货时间，帮我写一段不承诺时效的回复", "labels": ["buyer_after_sales"], "source": "seed"}
+{"text": "客户要退货说戴着夹头，站内信怎么回才不激化", "labels": ["buyer_after_sales"], "source": "seed"}
+{"text": "买家投诉收到的是坏的，需要给补偿方案的话术", "labels": ["buyer_after_sales"], "source": "seed"}
+{"text": "Listing 用了竞品品牌词被投诉侵权，帮我做合规改写", "labels": ["compliance_check", "listing_optimization"], "source": "seed"}

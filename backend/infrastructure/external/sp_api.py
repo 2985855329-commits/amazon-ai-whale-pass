@@ -78,11 +78,24 @@ class SpApiClient:
             {"marketplaceIds": self.settings.sp_api_marketplace_id},
         )
 
-    def orders(self, created_after: str) -> dict[str, Any]:
-        return self._get("/orders/v0/orders", {
+    def orders(self, created_after: str, created_before: str = "",
+               order_statuses: tuple[str, ...] = ()) -> dict[str, Any]:
+        params: dict[str, Any] = {
             "CreatedAfter": created_after,
             "MarketplaceIds": self.settings.sp_api_marketplace_id,
-        })
+        }
+        if created_before:
+            params["CreatedBefore"] = created_before
+        if order_statuses:
+            params["OrderStatuses"] = ",".join(order_statuses)
+        return self._get("/orders/v0/orders", params)
+
+    def order_items(self, order_id: str) -> dict[str, Any]:
+        return self._get(f"/orders/v0/orders/{urllib.parse.quote(order_id)}/orderItems")
+
+    def order_fulfillment(self, order_id: str) -> dict[str, Any]:
+        """履约详情：FBA 订单使用 getFulfillmentPreview 兜底，自配送取配送信息。"""
+        return self._get(f"/orders/v0/orders/{urllib.parse.quote(order_id)}/shipment")
 
     def fba_inventory(self) -> dict[str, Any]:
         return self._get("/fba/inventory/v1/summaries", {

@@ -1,6 +1,6 @@
 # 亚马逊智营 · AI 运营工作台
 
-> 一套**端到端**的亚马逊运营 AI 工作流：从真实商品数据接入，到 Listing 生成、合规校验、广告优化、评论洞察，再到业务效果回流。DDD 四层架构 + 混合检索 RAG + LangGraph Multi-Agent + 企业后端，默认零外部依赖可运行，配置环境变量即可切换真实模型、BGE-M3/pgvector 与 SP-API。
+> 一套**端到端**的亚马逊运营 AI 工作流：从真实商品/订单/FBA 数据接入，到 Listing 优化、商品合规、订单履约、库存补货、广告分析与售后，再到业务效果回流。DDD 四层架构 + 混合检索 RAG + LangGraph Multi-Agent + 企业后端，默认零外部依赖可运行，配置环境变量即可切换真实模型、BGE-M3/pgvector 与 SP-API。
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-green.svg)](https://fastapi.tiangolo.com/)
@@ -16,7 +16,7 @@
 - **合规风险**：`best`、`No.1`、`FDA approved` 等词会触发下架，写完还得逐条排查禁词
 - **广告调优**：ACoS 高于毛利率时靠拍脑袋调价，否定词全凭经验
 - **评论洞察**：差评散落在几百条 Review 里，痛点归因靠人工翻
-- **知识分散**：平台政策、类目规则、客服 SOP 散落各处，回答无法回溯出处
+- **知识分散**：Listing 规范、履约 SOP、FBA 补货规则与售后话术散落各处，回答无法回溯出处
 
 本项目把这些环节串成一条**可追溯、可降级、可度量**的 AI 工作流。
 
@@ -24,12 +24,12 @@
 
 | 能力 | 说明 |
 |---|---|
-| 8 类运营意图识别 | Listing 生成 / 关键词挖掘 / 合规校验 / 评论洞察 / 买家消息 / 广告优化 / 竞品分析 / 政策问答，支持多意图并发 |
+| 8 类运营意图识别 | Listing 优化 / 关键词挖掘 / 商品合规 / 订单履约 / 库存补货 / 广告分析 / 评论分析 / 买家售后，支持多意图并发 |
 | LangGraph Agent 编排 | PLAN → ACT → OBSERVE → REFLECT → APPROVAL → SYNTHESIZE，SQLite 检查点持久化，`interrupt()` 人工审批后恢复 |
 | 真实 Function Calling | OpenAI 兼容 tools 协议，模型自主选工具，工具回执多轮回灌，失败指数退避重试 |
 | 混合检索 RAG | 向量 + BM25 + 图谱 + HyDE 子查询 → RRF 融合 → Reranker 精排 → token 预算裁剪，回答绑定证据编号 |
 | 可插拔真实检索 | BGE-M3 Embedding、pgvector、BGE-Reranker；依赖或配置缺失时自动降级 |
-| 5 个专业 Agent | 运营总控、Listing 创作、合规审核、客服消息、广告优化；Harness 五子系统 + Loop 降级控制 |
+| 6 个专业 Agent | 运营总控、Listing 优化、商品合规、买家售后、广告分析、库存履约；Harness 五子系统 + Loop 降级控制 |
 | 企业后端 | PostgreSQL / Redis / Celery / Docker Compose；API Key 鉴权与租户隔离（默认关闭） |
 | 真实商品数据 | SP-API Catalog Items / Listings / Orders / FBA Inventory / Advertising 适配器 + 离线真实 ASIN 数据集 |
 | 合规真实执行 | 输入 Listing 文本 → 17 条规则扫描 → **输出改写后的文本**，高风险词触发人工审批 |
@@ -225,6 +225,30 @@ python run.py
 
 无凭证时自动使用离线真实 ASIN 数据集。广告报告与订单分页仍属于待完善项，详见下方“说明”。
 
+### 训练自己的意图分类与 LoRA（可选）
+
+`training/` 提供了从标注到评测的完整离线链路，产物可直接被服务加载：
+
+```bash
+pip install -r training/requirements-train.txt
+
+# 1) 意图分类：校验标注 → 微调 BERT 多标签头 → 离线评测
+python -m training.intent.validate_dataset training/intent/seed_examples.jsonl
+python -m training.intent.train_bert --train training/intent/data/train.jsonl --dev training/intent/data/dev.jsonl
+python -m training.intent.evaluate_bert --model training/artifacts/intent-bert --data training/intent/data/dev.jsonl --baseline-proxy
+
+# 2) 生成侧：badcase 转 SFT → Qwen3 LoRA → 基座对照评测
+python -m training.lora.build_sft_dataset --input training/lora/raw_badcases.jsonl --eval-out training/lora/data/eval.jsonl
+python -m training.lora.train_lora --model Qwen/Qwen3-14B --data training/lora/data/sft.jsonl --4bit
+python -m training.lora.eval_compare --model Qwen/Qwen3-14B --adapter training/artifacts/qwen3-lora-ops --prompts training/lora/data/eval.jsonl
+
+# 3) 切到真实分类头（缺失依赖或权重时自动回落词典代理）
+set INTENT_PROVIDER=bert
+set INTENT_MODEL_PATH=training/artifacts/intent-bert
+```
+
+标注格式、显存预算与调参建议见 [`training/README.md`](training/README.md)。
+
 ## 六、API 端点
 
 | 方法 | 路径 | 说明 |
@@ -292,7 +316,7 @@ docker-compose.yml             # 应用 + PostgreSQL + Redis + Celery
 
 项目里的 16 篇知识库文档是"机器读版"，另附一份**人读版业务笔记**：[`docs/BUSINESS_NOTES.md`](docs/BUSINESS_NOTES.md)。
 
-覆盖面试高频业务考点：标题/五点/A+ 规范、关键词分层与埋词、ACoS 诊断与否定词、差评归因与竞品痛点、合规征评红线、账号健康红线、SP-API 数据口径，并附面试问答速记与术语表。可与知识库 `KB-001` ~ `KB-016` 对照阅读。
+覆盖面试高频业务考点：标题/五点/A+ 规范、关键词分层与埋词、ACoS 诊断与否定词、差评归因、合规征评红线、订单履约与异常件处置、FBA 补货点与断货预警、SP-API 数据口径，并附面试问答速记与术语表。可与知识库 `KB-001` ~ `KB-016` 对照阅读。
 
 ## 十、说明与已知限制
 

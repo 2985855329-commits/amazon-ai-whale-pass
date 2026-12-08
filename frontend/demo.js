@@ -1,21 +1,22 @@
 /* 演示数据：后端未启动时的完整离线回退，保证页面静态打开也能交互。 */
 window.DEMO = (function () {
   const INTENTS = [
-    ['listing_generation', 'Listing 文案生成', '文案', '#6366f1', 'listing_playbook', ['warehouse','coordinator'], 1200],
+    ['listing_optimization', 'Listing 优化', 'Listing', '#6366f1', 'listing_playbook', ['warehouse','coordinator'], 1200],
     ['keyword_mining', '关键词挖掘', '关键词', '#0ea5e9', 'keyword_corpus', ['settlement','coordinator'], 900],
-    ['compliance_check', 'Listing 合规校验', '合规', '#f59e0b', 'compliance_rules', ['risk','coordinator'], 800],
-    ['review_insight', '评论洞察与情感分析', '评论', '#8b5cf6', 'review_insights', ['service','risk'], 1100],
-    ['buyer_message', '买家消息回复', '消息', '#14b8a6', 'message_sop', ['service','coordinator'], 700],
-    ['ad_optimization', '广告优化', '广告', '#ef4444', 'ad_strategy', ['settlement','risk'], 1300],
-    ['competitor_analysis', '竞品痛点挖掘', '竞品', '#22c55e', 'competitor_corpus', ['coordinator','service'], 1400],
-    ['policy_qa', '平台政策问答', '政策', '#ec4899', 'policy_qa', ['risk','service'], 900],
+    ['compliance_check', '商品合规', '合规', '#f59e0b', 'compliance_rules', ['risk','coordinator'], 800],
+    ['order_fulfillment', '订单履约', '履约', '#22c55e', 'order_fulfillment_sop', ['inventory','service','coordinator'], 1000],
+    ['inventory_replenishment', '库存补货', '补货', '#eab308', 'inventory_replenishment_rules', ['inventory','coordinator'], 900],
+    ['ad_optimization', '广告分析', '广告', '#ef4444', 'ad_strategy', ['settlement','risk'], 1300],
+    ['review_insight', '评论分析', '评论', '#8b5cf6', 'review_insights', ['service','risk'], 1100],
+    ['buyer_after_sales', '买家售后', '售后', '#14b8a6', 'message_sop', ['service','inventory','coordinator'], 700],
   ];
   const AGENTS = [
-    ['coordinator','运营总控 Agent','拆解亚马逊运营目标，编排内容、合规、客服与广告资源并汇总结论','#6366f1',['knowledge_search','asin_lookup','review_insight','risk_score']],
-    ['warehouse','Listing 创作 Agent','标题、五点、A+ 结构化创作与关键词埋词布局','#14b8a6',['listing_draft','keyword_research']],
-    ['risk','合规审核 Agent','禁词、夸大宣传、侵权风险研判与人工审批触发','#f59e0b',['compliance_check','risk_score']],
-    ['service','客服消息 Agent','买家消息回复、差评洞察、情感分析与满意度闭环','#ec4899',['review_insight','knowledge_search']],
-    ['settlement','广告优化 Agent','ACoS 诊断、竞价调整、否定关键词与关键词回流','#8b5cf6',['ad_optimize','keyword_research']],
+    ['coordinator','运营总控 Agent','拆解亚马逊运营目标，编排内容、合规、售后、广告与库存履约资源并汇总结论','#6366f1',['knowledge_search','asin_lookup','review_insight','risk_score']],
+    ['warehouse','Listing 优化 Agent','标题、五点、A+ 结构化优化与关键词埋词布局','#14b8a6',['listing_draft','keyword_research']],
+    ['risk','商品合规 Agent','禁词、夸大宣传、侵权风险研判与人工审批触发','#f59e0b',['compliance_check','risk_score']],
+    ['service','买家售后 Agent','买家消息回复、退换货、差评洞察与满意度闭环','#ec4899',['review_insight','knowledge_search']],
+    ['settlement','广告分析 Agent','ACoS 诊断、竞价调整、否定关键词与预算分析','#8b5cf6',['ad_optimize','keyword_research']],
+    ['inventory','库存履约 Agent','订单状态追踪、异常件处置、FBA 库存健康与补货建议','#22c55e',['order_lookup','fba_inventory','replenishment_advice']],
   ];
   const HARNESS = [
     ['instruction','指令子系统','角色提示词、约束与输出契约'],
@@ -33,41 +34,45 @@ window.DEMO = (function () {
     ['review_insight','对评论做情感与主题聚类，输出 Top 痛点'],
     ['risk_score','按违规等级与证据充分度输出合规风险评分'],
     ['ad_optimize','诊断 ACoS 并输出竞价调整与否定词建议'],
+    ['order_lookup','查询订单履约状态、承运商、运单号与异常件'],
+    ['fba_inventory','查询 FBA 可售、在途与预留库存'],
+    ['replenishment_advice','按销量、在途与提前期输出补货点和建议补货量'],
   ];
   const DOCS = [
-    ['KB-001','亚马逊 Listing 标题撰写规范','listing_playbook','listing_generation','亚马逊商家品牌规范 2026Q1','标题结构为品牌名+核心关键词+关键属性+适用场景+型号，长度控制在 80 字符内。核心词前置，禁止重复堆词、促销符号与主观评价词（best/No.1/perfect）。',['标题','核心关键词','字符'],'2026-01-18'],
-    ['KB-002','五点描述与 A+ 内容规范','listing_playbook','listing_generation','亚马逊内容质量指南 2026','五点每点 100-200 字符，首点写核心卖点，后续覆盖材质、场景、规格、售后。禁止价格、促销与主观夸大。A+ 用图文模块呈现参数与场景。',['五点','A+','卖点'],'2026-01-22'],
+    ['KB-001','亚马逊 Listing 标题撰写规范','listing_playbook','listing_optimization','亚马逊商家品牌规范 2026Q1','标题结构为品牌名+核心关键词+关键属性+适用场景+型号，长度控制在 80 字符内。核心词前置，禁止重复堆词、促销符号与主观评价词（best/No.1/perfect）。',['标题','核心关键词','字符'],'2026-01-18'],
+    ['KB-002','五点描述与 A+ 内容规范','listing_playbook','listing_optimization','亚马逊内容质量指南 2026','五点每点 100-200 字符，首点写核心卖点，后续覆盖材质、场景、规格、售后。禁止价格、促销与主观夸大。A+ 用图文模块呈现参数与场景。',['五点','A+','卖点'],'2026-01-22'],
     ['KB-003','关键词挖掘与搜索词布局','keyword_corpus','keyword_mining','搜索词运营手册 V4.1','关键词分大词、长尾词、场景词三层。词源包括 ABA 报告、搜索词报告、竞品 Listing、Q&A 与评论。埋词优先级标题>五点>Search Terms>A+。',['ABA','长尾词','埋词'],'2026-01-15'],
     ['KB-005','亚马逊禁词与夸大宣传红线','compliance_rules','compliance_check','合规风控词库 V6.3','绝对化用语 best/No.1/perfect/guaranteed 一律拦截；医疗功效词 cure/FDA approved 拦截；平台背书 Amazon choice 无授权不得使用。命中即输出替换建议。',['禁词','夸大宣传','替换建议'],'2026-01-25'],
     ['KB-007','差评情感分析与痛点归因','review_insights','review_insight','评论洞察方法库 V3.2','对 1-3 星评论按情感极性与主题二维标注，按影响面×严重度输出 Top 5 痛点。同一痛点 30 日新增超过 10 条触发产品迭代工单。',['差评','情感','痛点'],'2026-01-24'],
-    ['KB-009','买家消息回复 SOP 与时效','message_sop','buyer_message','客服响应规范 2026Q1','买家站内信首响不超过 24 小时（Prime 12 小时）。回复结构为确认诉求→核对订单→给出方案→明确时效→跟进闭环。禁止引导站外交易。',['站内信','首响','退货'],'2026-01-21'],
+    ['KB-009','买家售后回复 SOP 与时效','message_sop','buyer_after_sales','客服响应规范 2026Q1','买家站内信首响不超过 24 小时（Prime 12 小时）。回复结构为确认诉求→核对订单→给出方案→明确时效→跟进闭环。禁止引导站外交易。',['站内信','首响','退货'],'2026-01-21'],
     ['KB-011','广告竞价与 ACoS 优化策略','ad_strategy','ad_optimization','广告投放优化手册 V5.0','ACoS=广告花费/广告销售额。高于毛利率阈值的词降价 10-20%，低于阈值且转化稳定的提价 10-15%。单次预算变动不超过 20%。',['ACoS','TACoS','竞价'],'2026-01-23'],
-    ['KB-013','竞品评论痛点挖掘方法','competitor_corpus','competitor_analysis','竞品分析框架 V2.8','选取 BSR 前 20 且价格带相近竞品，抓取 1-4 星评论按主题聚类，统计高频痛点与情感强度，转化为差异化卖点与 Listing 切入点。',['BSR','痛点聚类','差异化'],'2026-01-14'],
-    ['KB-015','平台政策与账号健康规则','policy_qa','policy_qa','卖家政策汇编 2026','账号健康红线：ODR<1%、迟发率<4%、取消率<2.5%、有效追踪率>95%。刷单、操纵评论、侵权为高危违规，首次警告需提交 POA。',['ODR','迟发率','POA'],'2026-01-26'],
-    ['KB-016','类目规则与商品图片规范','policy_qa','policy_qa','主图与类目规范 2026','主图要求纯白背景 RGB(255,255,255)、商品占比 85% 以上、无水印文字边框、不含未附配件。附图不得含促销文字与第三方 Logo。',['主图','白底','占比'],'2026-01-13'],
+    ['KB-013','订单履约状态与时效 SOP','order_fulfillment_sop','order_fulfillment','订单履约操作规范 2026','订单状态为 Pending→Unshipped→Shipped→Delivered。迟发率红线 4%、取消率 2.5%、有效追踪率 95%。轨迹停滞超 72 小时按异常件升级。',['订单','迟发率','异常件'],'2026-01-24'],
+    ['KB-015','FBA 库存健康与补货点计算','inventory_replenishment_rules','inventory_replenishment','FBA 补货管理规范 2026','补货点=日均销量×（提前期+入仓缓冲）+安全库存。可售天数低于提前期+7 天触发断货预警，在途库存须计入可用预测。',['补货点','可售天数','断货'],'2026-01-25'],
+    ['KB-016','断货预警与补货审批流','inventory_replenishment_rules','inventory_replenishment','库存异常处理 SOP 2026','先核对在途与预留库存，再判断站点调拨。补货单需列明 SKU、数量、到仓日与责任方，超阈值金额触发人工审批。',['断货','补货单','审批'],'2026-01-15'],
   ];
   const EXAMPLES = [
-    '帮我写一款蓝牙耳机的亚马逊标题和五点描述',
-    'Listing 里用了 best 和 No.1，帮我做合规校验并给出替换建议',
+    '帮我优化一款蓝牙耳机的亚马逊标题和五点描述',
+    'Listing 里用了 best 和 No.1，帮我做商品合规校验并给出替换建议',
     '广告 ACoS 35% 高于毛利率，怎么调竞价和加否定词？',
-    '差评集中在尺寸不符和包装破损，如何做情感分析和痛点归因？',
-    '竞品评论里高频抱怨是什么，怎么提炼差异化卖点？',
+    '订单显示已发货但物流轨迹停滞，异常件怎么处置？',
+    '这款 SKU 可售天数只剩 12 天，要不要补货？',
   ];
   const SAMPLES = [
-    ['EV-01','帮我写一个蓝牙耳机的标题和五点描述','listing_generation',['KB-001','KB-002']],
+    ['EV-01','帮我写一个蓝牙耳机的标题和五点描述','listing_optimization',['KB-001','KB-002']],
     ['EV-02','关键词怎么埋词，Search Terms 有什么限制','keyword_mining',['KB-003','KB-004']],
     ['EV-03','Listing 写 best 和 No.1 会不会违规','compliance_check',['KB-005','KB-006']],
-    ['EV-04','差评集中在尺寸不符怎么归因和改进','review_insight',['KB-007','KB-008']],
-    ['EV-05','买家问什么时候发货，站内信怎么回复','buyer_message',['KB-009','KB-010']],
+    ['EV-04','订单轨迹停滞三天怎么处置','order_fulfillment',['KB-013','KB-014']],
+    ['EV-05','FBA 可售天数怎么算，何时补货','inventory_replenishment',['KB-015','KB-016']],
     ['EV-06','广告 ACoS 35% 怎么调竞价和否定词','ad_optimization',['KB-011','KB-012']],
-    ['EV-07','怎么从竞品评论挖差异化卖点','competitor_analysis',['KB-013','KB-014']],
-    ['EV-08','主图有哪些规范，ODR 红线是多少','policy_qa',['KB-015','KB-016']],
+    ['EV-07','差评集中在尺寸不符怎么归因和改进','review_insight',['KB-007','KB-008']],
+    ['EV-08','买家要求退货，站内信怎么回复','buyer_after_sales',['KB-009','KB-010']],
   ];
   const EDGES = [
-    ['Listing','依赖','关键词挖掘'],['Listing','受约束于','合规校验'],['Listing','展示','图片规范'],
-    ['关键词挖掘','来源于','竞品评论'],['关键词挖掘','汇入','广告优化'],
-    ['合规校验','拦截','夸大宣传'],['评论洞察','提炼','差评痛点'],
-    ['客服消息','引用','平台政策'],['广告优化','依赖','ACoS'],['竞品','对标','BSR'],
+    ['Listing','依赖','关键词挖掘'],['Listing','受约束于','商品合规'],
+    ['关键词挖掘','来源于','搜索词报告'],['关键词挖掘','汇入','广告分析'],
+    ['商品合规','拦截','夸大宣传'],['评论分析','提炼','差评痛点'],
+    ['买家售后','引用','订单履约'],['订单履约','追踪','物流轨迹'],
+    ['库存补货','触发','断货预警'],['广告分析','依赖','ACoS'],
   ].map(e => ({source:e[0], relation:e[1], target:e[2]}));
 
   const docObjects = () => DOCS.map(d => ({
@@ -123,14 +128,16 @@ window.DEMO = (function () {
 
   function pickIntent(query) {
     const rules = [
-      [/标题|五点|A\+|文案|描述|listing/,'listing_generation'],[/关键词|埋词|搜索词|Search Terms|keyword/,'keyword_mining'],
-      [/禁词|违规|侵权|夸大|best|No\.1|合规/,'compliance_check'],[/差评|评论|情感|痛点|review/,'review_insight'],
-      [/买家|站内信|消息|回复|message/,'buyer_message'],[/广告|ACoS|竞价|CPC|否定词/,'ad_optimization'],
-      [/竞品|对手|BSR|差异化|对标/,'competitor_analysis'],[/政策|规则|类目|主图|ODR|FBA/,'policy_qa'],
+      [/标题|五点|A\+|文案|描述|优化|listing/,'listing_optimization'],[/关键词|埋词|搜索词|Search Terms|keyword/,'keyword_mining'],
+      [/禁词|违规|侵权|夸大|best|No\.1|合规/,'compliance_check'],
+      [/订单|发货|物流|配送|签收|轨迹|追踪|迟发|异常件|履约/,'order_fulfillment'],
+      [/库存|补货|断货|可售|在途|周转|FBA|入仓/,'inventory_replenishment'],
+      [/广告|ACoS|竞价|CPC|否定词|ROAS/,'ad_optimization'],[/差评|评论|情感|痛点|review/,'review_insight'],
+      [/售后|退款|退货|换货|补发|买家|站内信|消息|message/,'buyer_after_sales'],
     ];
     const hits = [];
     for (const [re, key] of rules) if (re.test(query)) hits.push(key);
-    return hits.length ? hits : ['listing_generation'];
+    return hits.length ? hits : ['listing_optimization'];
   }
 
   function chat(query, sessionId) {
@@ -150,7 +157,7 @@ window.DEMO = (function () {
       channels: i===0 ? ['dense','bm25','sparse','graph'] : ['dense','hyde'], rank:i+1,
     }));
     const phases = ['PLAN','ROUTE','ACT','OBSERVE','REFLECT','SYNTHESIZE'];
-    const roles = ['coordinator','risk','service','settlement','warehouse'].slice(0, multi?4:3);
+    const roles = ['coordinator','warehouse','risk','service','settlement','inventory'].slice(0, multi?4:3);
     const steps = [];
     phases.forEach((ph, pi) => {
       (ph === 'ACT' || ph === 'OBSERVE' ? roles : ['harness']).forEach((role, ri) => {
@@ -235,7 +242,7 @@ window.DEMO = (function () {
       loop:{max_loops:3,phases:['PLAN','ROUTE','ACT','OBSERVE','REFLECT','SYNTHESIZE'],degradation:'工具异常 → Agent 降级 → 协调 Agent 保守汇总'},
       environment:{allowed_collections:['listing_playbook'],max_loops:3,max_tool_calls_per_step:4,sandbox:true,network:'restricted'},
       checkpoints:[{task_id:'task_demo',status:'running',loops:1,steps:4},{task_id:'task_demo',status:'completed',loops:1,steps:12}],
-      recent_tasks:[{task_id:'task_demo',status:'completed',payload:{route:'parallel',intents:['listing_generation','compliance_check']}}],
+      recent_tasks:[{task_id:'task_demo',status:'completed',payload:{route:'parallel',intents:['listing_optimization','compliance_check']}}],
       action_logs:[{log_id:'log_1',task_id:'task_demo',actor:'orchestrator',action:'chat_completed',detail:'strategy=parallel, loops=1',created_at:'2026-02-11T10:20:00'}],
       tool_audit:[{tool:'compliance_check',args:{query:'Listing best 违规'},ok:true,error:''}],
     };

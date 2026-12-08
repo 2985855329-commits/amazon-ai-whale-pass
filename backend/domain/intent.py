@@ -4,8 +4,8 @@
 领域服务：IntentRoutingPolicy（置信度阈值 + 动态路由约束检索入口）
 端口：IIntentClassifier（意图分类头，由基础设施层实现）
 
-业务意图覆盖 JD 要求：Listing 生成、关键词挖掘、合规校验、评论洞察、
-买家消息、广告优化、竞品分析、平台政策问答。
+业务意图覆盖：Listing 优化、关键词挖掘、商品合规、订单履约、库存补货、
+广告分析、评论分析、买家售后。意图枚举顺序即训练标签顺序，改动需同步重训。
 """
 from __future__ import annotations
 
@@ -17,14 +17,14 @@ from .shared import Confidence
 
 
 class IntentType(str, Enum):
-    LISTING_GENERATION = "listing_generation"
+    LISTING_OPTIMIZATION = "listing_optimization"
     KEYWORD_MINING = "keyword_mining"
     COMPLIANCE_CHECK = "compliance_check"
-    REVIEW_INSIGHT = "review_insight"
-    BUYER_MESSAGE = "buyer_message"
+    ORDER_FULFILLMENT = "order_fulfillment"
+    INVENTORY_REPLENISHMENT = "inventory_replenishment"
     AD_OPTIMIZATION = "ad_optimization"
-    COMPETITOR_ANALYSIS = "competitor_analysis"
-    POLICY_QA = "policy_qa"
+    REVIEW_INSIGHT = "review_insight"
+    BUYER_AFTER_SALES = "buyer_after_sales"
 
 
 @dataclass(frozen=True)
@@ -39,37 +39,37 @@ class IntentMeta:
 
 
 INTENT_META: dict[IntentType, IntentMeta] = {
-    IntentType.LISTING_GENERATION: IntentMeta(
-        "Listing 文案生成", "文案", "listing_playbook", ("warehouse", "coordinator"),
-        "#6366f1", "标题、五点描述、A+ 文案生成与结构化证据绑定", 1200,
+    IntentType.LISTING_OPTIMIZATION: IntentMeta(
+        "Listing 优化", "Listing", "listing_playbook", ("warehouse", "coordinator"),
+        "#6366f1", "标题、五点、A+ 文案优化与关键词埋点、证据绑定", 1200,
     ),
     IntentType.KEYWORD_MINING: IntentMeta(
         "关键词挖掘", "关键词", "keyword_corpus", ("settlement", "coordinator"),
         "#0ea5e9", "核心词、长尾词、搜索词报告与埋词布局建议", 900,
     ),
     IntentType.COMPLIANCE_CHECK: IntentMeta(
-        "Listing 合规校验", "合规", "compliance_rules", ("risk", "coordinator"),
+        "商品合规", "合规", "compliance_rules", ("risk", "coordinator"),
         "#f59e0b", "禁词、夸大宣传、侵权与类目违规拦截", 800,
     ),
-    IntentType.REVIEW_INSIGHT: IntentMeta(
-        "评论洞察与情感分析", "评论", "review_insights", ("service", "risk"),
-        "#8b5cf6", "差评归因、情感极性、QA 痛点与素评素材提炼", 1100,
+    IntentType.ORDER_FULFILLMENT: IntentMeta(
+        "订单履约", "履约", "order_fulfillment_sop", ("inventory", "service", "coordinator"),
+        "#22c55e", "订单状态、发货时效、物流追踪与异常件处置", 1000,
     ),
-    IntentType.BUYER_MESSAGE: IntentMeta(
-        "买家消息回复", "消息", "message_sop", ("service", "coordinator"),
-        "#14b8a6", "买家咨询、退货、投诉的合规回复话术与时效", 700,
+    IntentType.INVENTORY_REPLENISHMENT: IntentMeta(
+        "库存补货", "补货", "inventory_replenishment_rules", ("inventory", "coordinator"),
+        "#eab308", "FBA 库存健康、断货预警、补货点与在途管理", 900,
     ),
     IntentType.AD_OPTIMIZATION: IntentMeta(
-        "广告优化", "广告", "ad_strategy", ("settlement", "risk"),
-        "#ef4444", "竞价调整、ACoS 诊断与否定关键词推荐", 1300,
+        "广告分析", "广告", "ad_strategy", ("settlement", "risk"),
+        "#ef4444", "ACoS 诊断、竞价调整、否定关键词与预算分析", 1300,
     ),
-    IntentType.COMPETITOR_ANALYSIS: IntentMeta(
-        "竞品痛点挖掘", "竞品", "competitor_corpus", ("coordinator", "service"),
-        "#22c55e", "竞品评论痛点、卖点对比与差异化机会识别", 1400,
+    IntentType.REVIEW_INSIGHT: IntentMeta(
+        "评论分析", "评论", "review_insights", ("service", "risk"),
+        "#8b5cf6", "差评归因、情感极性、QA 痛点与素材提炼", 1100,
     ),
-    IntentType.POLICY_QA: IntentMeta(
-        "平台政策问答", "政策", "policy_qa", ("risk", "service"),
-        "#ec4899", "平台政策、类目规则、图片规范与账号健康问答", 900,
+    IntentType.BUYER_AFTER_SALES: IntentMeta(
+        "买家售后", "售后", "message_sop", ("service", "inventory", "coordinator"),
+        "#14b8a6", "买家咨询、退换货、投诉与售后合规话术", 700,
     ),
 }
 
@@ -99,7 +99,7 @@ class IntentPrediction:
     @property
     def primary(self) -> IntentScore:
         return self.scores[0] if self.scores else IntentScore(
-            IntentType.LISTING_GENERATION, Confidence(0.0)
+            IntentType.LISTING_OPTIMIZATION, Confidence(0.0)
         )
 
     def distribution(self) -> list[dict]:
