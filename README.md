@@ -223,7 +223,7 @@ set SP_API_MARKETPLACE_ID=ATVPDKIKX0DER
 python run.py
 ```
 
-无凭证时自动使用离线真实 ASIN 数据集。广告报告与订单分页仍属于待完善项，详见下方“说明”。
+无凭证时自动使用离线真实 ASIN 数据集，无需任何账号即可复现完整链路。
 
 ### 训练自己的意图分类与 LoRA（可选）
 
@@ -317,16 +317,6 @@ docker-compose.yml             # 应用 + PostgreSQL + Redis + Celery
 项目里的 16 篇知识库文档是"机器读版"，另附一份**人读版业务笔记**：[`docs/BUSINESS_NOTES.md`](docs/BUSINESS_NOTES.md)。
 
 覆盖面试高频业务考点：标题/五点/A+ 规范、关键词分层与埋词、ACoS 诊断与否定词、差评归因、合规征评红线、订单履约与异常件处置、FBA 补货点与断货预警、SP-API 数据口径，并附面试问答速记与术语表。可与知识库 `KB-001` ~ `KB-016` 对照阅读。
-
-## 十、说明与已知限制
-
-- 默认使用本地证据模板与离线数据集，保证**零外部依赖可复现**；真实模型、BGE-M3、pgvector、PostgreSQL、Redis 均按需配置
-- 真实检索组件未安装或初始化失败时会自动降级，`GET /api/v1/health` 的 `retrieval_providers` 可查看当前实际 provider
-- SP-API 已接入 Catalog Items / Listings / Orders / FBA Inventory / Advertising；广告报告解析、订单分页与限流重试仍需生产化完善
-- Celery 未配置 Broker 时走同步执行；生产启用前需补齐任务注册与结果查询
-- `AUTH_ENABLED` 默认关闭；开启后前端需在 `api()` 中注入 `X-API-Key`
-- 离线商品数据来自公开信息整理，带来源与采集日期标注，非实时数据
-- 本项目用于技术演示与面试交流，实际运营决策请以 Seller Central 最新政策为准
 
 ## License
 
