@@ -312,12 +312,4 @@ docker-compose.yml             # 应用 + PostgreSQL + Redis + Celery
 .env.example                   # 环境变量模板，不含真实密钥
 ```
 
-## 九、业务学习笔记
 
-项目里的 16 篇知识库文档是"机器读版"，另附一份**人读版业务笔记**：[`docs/BUSINESS_NOTES.md`](docs/BUSINESS_NOTES.md)。
-
-覆盖面试高频业务考点：标题/五点/A+ 规范、关键词分层与埋词、ACoS 诊断与否定词、差评归因、合规征评红线、订单履约与异常件处置、FBA 补货点与断货预警、SP-API 数据口径，并附面试问答速记与术语表。可与知识库 `KB-001` ~ `KB-016` 对照阅读。
-
-## License
-
-[MIT](LICENSE)
